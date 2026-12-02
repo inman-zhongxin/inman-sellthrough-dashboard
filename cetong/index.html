@@ -193,15 +193,6 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 .tu-foot{padding:5px 14px 7px;font-size:10px;color:#9aa5b1;border-top:1px dashed #d4e6d4;display:flex;flex-wrap:wrap;gap:4px 10px}
 .tuc{background:#eef4fb;color:#1f4e79;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:600;white-space:nowrap}
 
-/* 目标进度列 */
-.tg-bar{display:inline-block;height:14px;border-radius:7px;background:#e5e7eb;min-width:60px;vertical-align:middle;position:relative;overflow:hidden}
-.tg-fill{height:100%;border-radius:7px;transition:width .3s}
-.tg-fill.lo{background:#fca5a5}
-.tg-fill.mid{background:#fcd34d}
-.tg-fill.hi{background:#86efac}
-.tg-fill.done{background:#4ade80}
-.tg-txt{font-size:10px;margin-left:5px;color:#6b7280;vertical-align:middle}
-.tg-target{font-size:10px;color:#9aa5b1;margin-left:2px}
 </style>
 </head>
 <body>
@@ -254,11 +245,11 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 </div>
 </div>
 
-<div class="target-uplift-wrap"><div class="tu-head">📦 主推款目标进度追踪 · 毛利增量预估</div><div class="tu-grid"><div class="tu-card"><div class="tu-v">5,045</div><div class="tu-l">总目标(件)</div></div><div class="tu-card"><div class="tu-v">197</div><div class="tu-l">已售 11.12-17</div></div><div class="tu-card"><div class="tu-v">3.9%</div><div class="tu-l">目标进度</div></div><div class="tu-card"><div class="tu-v">4,848</div><div class="tu-l">剩余(13天)</div></div><div class="tu-card tu-hl"><div class="tu-v">¥29,576</div><div class="tu-l">💰 达成可增毛利</div></div><div class="tu-card"><div class="tu-v">51.5%</div><div class="tu-l">📊 11月整体毛利率<div class="tu-sub">GMV ¥6,019,384 | 成本 ¥2,917,636 | 成本覆盖98.1%</div></div></div></div><div class="tu-foot">品类毛利分布: <span class="tuc">羽绒服 ¥10,738</span><span class="tuc">双面呢外套 ¥6,393</span><span class="tuc">(仿)毛衣 ¥4,867</span><span class="tuc">T恤 ¥1,725</span><span class="tuc">牛仔裤 ¥1,447</span> ｜ 47/47 款匹配 | 件单价(11.1-11.11)×2%毛利率提升(51%→53%)×剩余件数 | 11月整体毛利率=1−全店总成本(实销件数×单件成本)/总销售额(11.1-最新)</div></div><div class="ops-wrap">
+<div class="ops-wrap">
 <style>.ops-wrap{margin:0 24px 14px;border:1px solid #d9e2ec;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}summary.ops-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff;font-size:13px;font-weight:700;cursor:pointer;list-style:none}summary.ops-head::-webkit-details-marker{display:none}.ops-arr{display:inline-block;font-size:10px;margin-left:8px;opacity:.9;transition:transform .15s}details[open] .ops-arr{transform:rotate(90deg)}.ops-meta{font-size:10px;font-weight:400;opacity:.85}.ops-grid{display:grid;grid-template-columns:repeat(3,1fr)}.ops-col{padding:9px 13px 11px;font-size:11.5px;line-height:1.62;color:#374151}.ops-col+.ops-col{border-left:1px dashed #e8edf3}.ops-c1{border-top:3px solid #2d6a9f}.ops-c2{border-top:3px solid #d97706}.ops-c3{border-top:3px solid #15803d}.ops-ct{font-size:12px;font-weight:700;margin-bottom:5px}.ops-c1 .ops-ct{color:#1f4e79}.ops-c2 .ops-ct{color:#b45309}.ops-c3 .ops-ct{color:#15803d}.ops-col ul{margin:0;padding:0;list-style:none}.ops-col li{position:relative;padding-left:11px;margin-bottom:6px}.ops-col li:last-child{margin-bottom:0}.ops-col li:before{content:'';position:absolute;left:1px;top:7px;width:4px;height:4px;border-radius:50%}.ops-c1 li:before{background:#2d6a9f}.ops-c2 li:before{background:#d97706}.ops-c3 li:before{background:#15803d}.ops-up{color:#dc2626;font-weight:700}.ops-down{color:#16a34a;font-weight:700}.ops-item{color:#1f4e79;font-weight:700;background:#eef4fb;border-radius:3px;padding:0 4px}.ops-foot{padding:6px 14px 8px;font-size:10px;color:#9aa5b1;border-top:1px dashed #e8edf3}@media(max-width:980px){.ops-grid{grid-template-columns:1fr}.ops-col+.ops-col{border-left:none;border-top:1px dashed #e8edf3}}</style>
 <details open>
-<summary class="ops-head"><span>🎯 运营建议 · 数据诊断 → 问题归因 → 调整方案<span class="ops-arr">▶</span></span><span class="ops-meta">数据窗口 近7天 11/23–11/29 · 近30天 10/31–11/29 vs 25年同期 · 新品近15天加购 · 11-30 生成</span></summary>
-<div class="ops-grid"><div class="ops-col ops-c1"><div class="ops-ct">① 数据诊断</div><ul><li><b>近7天</b>（11/23–11/29）：GMV 67.2万（同比 <span class="ops-down">-30.5%</span>、环比前7天 <span class="ops-up">+59.0%</span>）、UV 33.1万（同比 <span class="ops-down">-12.8%</span>）；转化率 0.69%、客单 298元</li><li><b>近30天</b>（10/31–11/29）：GMV 783.6万（同比 <span class="ops-down">-5.3%</span>）、UV 278.1万（同比 <span class="ops-up">+18.7%</span>）、访客价值 2.8元（同比 <span class="ops-down">-20.2%</span>）</li><li><b>类目分化</b>（近30天）：T恤 <span class="ops-up">+118.9%</span>、休闲裤 <span class="ops-up">+96.3%</span> 领涨；羽绒服 <span class="ops-down">-29.7%</span>、毛呢大衣 <span class="ops-down">-24.0%</span> 拖累；其中 羽绒服 近7天 <span class="ops-down">-34.2%</span>（跌幅加深）</li><li><b>切季结构</b>（近30天）：秋款 217.8万（占 27.8%、同比 <span class="ops-up">+13.0%</span>）｜冬款 458.2万（占 58.5%、较去年同期 <span class="ops-down">-12.5pp</span>、同比 <span class="ops-down">-21.9%</span>）；冬款近7天日均环比 <span class="ops-up">+74.6%</span></li><li><b>付费</b>：近7天 消耗 0.7万、ROI 32.0:1；近30天 消耗 17.9万、ROI 26.5:1；毛呢大衣 近30天消耗 4.6万 但 ROI 仅 18.2:1，效率待优化</li></ul></div><div class="ops-col ops-c2"><div class="ops-ct">② 问题归因</div><ul><li><b>近7天动量</b>：日均 9.6万 vs 近30天日均 26.1万，低 63%→ 动能走弱，结合下方归因定位流量/转化问题</li><li><b>流量前瞻</b>（近7天）：羽绒服 UV 同比 <span class="ops-down">-34.4%</span>（深于其 GMV <span class="ops-down">-34.2%</span>）→ 该品类流量端先行退潮，属应季切换期特征</li></ul></div><div class="ops-col ops-c3"><div class="ops-ct">③ 调整方案</div><ul><li><b>【新品观察】</b>近45天上新 207 款（近15天有加购 168 款）：高潜 <span class="ops-item">18718093</span> 加购率18%、<span class="ops-item">18718051</span> 加购率17%、<span class="ops-item">18718066</span> 加购率17% → 优先补曝光测图测词，加购率稳则进入放量池；加购旺未成交 <span class="ops-item">F18637593</span> 加购率16%、<span class="ops-item">18718017</span> 加购率12% → 优先排查价格/详情/评价承接</li><li><b>【羽绒服】</b>近30天 GMV 188.9万、同比 <span class="ops-down">-29.7%</span> → 属蓄水期重点：不因短期转化低而降预算，保持测图测词，转化达标款预留双11主推位</li><li><b>【付费效率】</b>毛呢大衣 近30天消耗 4.6万、ROI 18.2:1（全店 26.5:1）→ CPC 下调 10–15% 或收窄至高转化词；释放预算转投 外套（ROI 39.5:1）</li><li><b>【绿灯补量】</b>绿灯低 UV 高潜 246 款（11/23–11/29，如 <span class="ops-item">W18538192</span>·女士羊毛衫、<span class="ops-item">W18637134</span>·女士毛衣/针织衫）→ 推荐位/信息流补量至品类绿灯中位 UV 水平，加购率维持则继续放量</li></ul></div></div>
+<summary class="ops-head"><span>🎯 运营建议 · 数据诊断 → 问题归因 → 调整方案<span class="ops-arr">▶</span></span><span class="ops-meta">数据窗口 近7天 11/24–11/30 · 近30天 11/1–11/30 vs 25年同期 · 新品近15天加购 · 12-02 生成</span></summary>
+<div class="ops-grid"><div class="ops-col ops-c1"><div class="ops-ct">① 数据诊断</div><ul><li><b>近7天</b>（11/24–11/30）：GMV 62.7万（同比 <span class="ops-down">-37.0%</span>、环比前7天 <span class="ops-up">+32.1%</span>）、UV 30.0万（同比 <span class="ops-down">-19.4%</span>）；转化率 0.71%、客单 300元</li><li><b>近30天</b>（11/1–11/30）：GMV 736.3万（同比 <span class="ops-down">-7.0%</span>）、UV 262.7万（同比 <span class="ops-up">+15.5%</span>）、访客价值 2.8元（同比 <span class="ops-down">-19.5%</span>）</li><li><b>类目分化</b>（近30天）：T恤 <span class="ops-up">+103.5%</span>、休闲裤 <span class="ops-up">+88.6%</span> 领涨；羽绒服 <span class="ops-down">-29.2%</span>、毛呢大衣 <span class="ops-down">-24.2%</span> 拖累；其中 羽绒服 近7天 <span class="ops-down">-44.6%</span>（跌幅加深）</li><li><b>切季结构</b>（近30天）：秋款 201.4万（占 27.4%、同比 <span class="ops-up">+8.5%</span>）｜冬款 437.5万（占 59.4%、较去年同期 <span class="ops-down">-11.3pp</span>、同比 <span class="ops-down">-21.9%</span>）；冬款近7天日均环比 <span class="ops-up">+39.2%</span></li><li><b>付费</b>：近7天 消耗 0.6万、ROI 29.5:1；近30天 消耗 17.2万、ROI 26.0:1；毛呢大衣 近30天消耗 4.4万 但 ROI 仅 17.8:1，效率待优化</li></ul></div><div class="ops-col ops-c2"><div class="ops-ct">② 问题归因</div><ul><li><b>近7天动量</b>：日均 9.0万 vs 近30天日均 24.5万，低 63%→ 动能走弱，结合下方归因定位流量/转化问题</li></ul></div><div class="ops-col ops-c3"><div class="ops-ct">③ 调整方案</div><ul><li><b>【新品观察】</b>近45天上新 206 款（近15天有加购 173 款）：高潜 <span class="ops-item">18718093</span> 加购率20%、<span class="ops-item">18718051</span> 加购率17%、<span class="ops-item">W18718171</span> 加购率16% → 优先补曝光测图测词，加购率稳则进入放量池；加购旺未成交 <span class="ops-item">18637753</span> 加购率21%、<span class="ops-item">18718061</span> 加购率14% → 优先排查价格/详情/评价承接</li><li><b>【羽绒服】</b>近30天 GMV 183.3万、同比 <span class="ops-down">-29.2%</span> → 属蓄水期重点：不因短期转化低而降预算，保持测图测词，转化达标款预留双11主推位</li><li><b>【付费效率】</b>毛呢大衣 近30天消耗 4.4万、ROI 17.8:1（全店 26.0:1）→ CPC 下调 10–15% 或收窄至高转化词；释放预算转投 外套（ROI 39.8:1）</li><li><b>【绿灯补量】</b>绿灯低 UV 高潜 244 款（11/24–11/30，如 <span class="ops-item">W18538192</span>·女士羊毛衫、<span class="ops-item">18637174</span>·女士衬衫）→ 推荐位/信息流补量至品类绿灯中位 UV 水平，加购率维持则继续放量</li></ul></div></div>
 <div class="ops-foot">口径：全店成交数据 + 在产款转化指标 · 诊断窗口统一为近7天/近30天（vs 25年同期）· 灯数口径与页面默认「近7天」窗口一致（周中数据不足7天时时序窗口不按周截断）；点击标题可折叠</div>
 </details>
 </div>
@@ -415,7 +406,6 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <script src="tier_data.js"></script>
 <script src="ret_data.js"></script>
 <script src="stock_data.js"></script>
-<script src="target_data.js"></script>
 <script src="incoming_stock_data.js"></script>
 <script>
 // ═══════ 全局配置 ═══════
@@ -462,7 +452,7 @@ const COLS = [
     {id:'ret_rate', label:'退货率', type:'ret', vis:true, width:'86px'},
     {id:'profit', label:'盈利水平', type:'profit', vis:true, width:'92px'},
     {id:'stock', label:'库存', type:'stock', vis:true, width:'92px'},
-    {id:'target', label:'目标进度', type:'target', vis:true, width:'110px'},
+
     {id:'w7_stock', label:'7天回货', type:'incoming', vis:true, width:'130px'},
     {id:'w15_stock', label:'15天回货', type:'incoming', vis:true, width:'130px'},
     {id:'w15p_stock', label:'15天+回货', type:'incoming', vis:true, width:'130px'},
@@ -1181,23 +1171,7 @@ function renderCell(r, col) {
         }
         case 'wow':
             return '<td'+paidClass+'>'+getWow(r[col.id])+'</td>';
-        case 'target': {
-            // 目标进度：从 __TARGET 读取款号的目标数据，显示进度条
-            let code = r.item;
-            let tg = (typeof __TARGET !== 'undefined' && __TARGET) ? __TARGET[code] : null;
-            if (!tg) return '<td'+paidClass+'><span class="tg-na" style="color:#ccc;font-size:10px">—</span></td>';
-            let pct = tg.p || 0;
-            let sold = tg.s || 0;
-            let target = tg.t || 0;
-            let remain = tg.r || 0;
-            let daily = tg.d || 0;
-            let cls = pct >= 50 ? 'done' : (pct >= 25 ? 'hi' : (pct >= 10 ? 'mid' : 'lo'));
-            let tip = '目标 ' + target + '件 | 已售 ' + sold + '件 | 剩余 ' + remain + '件 | 日均需售 ' + daily + '件';
-            return '<td'+paidClass+' title="' + tip + '">'
-                + '<span class="tg-bar"><span class="tg-fill ' + cls + '" style="width:' + Math.min(pct,100) + '%"></span></span>'
-                + '<span class="tg-txt">' + pct + '%</span>'
-                + '<span class="tg-target">/' + target + '件</span></td>';
-        }
+
         case 'incoming': {
             // 回货库存：从 __INCOMING_STOCK 读取，显示颜色×件数
             let code = r.item;
@@ -1319,7 +1293,6 @@ function exportExcel() {
                 case 'profit':
                     v = (r.profit === null || r.profit === undefined) ? '' : r.profit.toFixed(1)+'%';
                     break;
-                case 'target':
                 case 'incoming':
                     v = (r[c.id] || '').toString();
                     break;

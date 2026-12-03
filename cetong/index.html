@@ -337,7 +337,7 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 </div>
 </div>
 
-<label style="margin-left:4px"><input type="checkbox" id="filterTarget" onchange="render()" style="vertical-align:middle;margin:0 3px 0 0">仅看主推款</label>
+
 
 <label>季节:</label>
 <select id="filterSeason" onchange="render()">
@@ -929,9 +929,6 @@ function getFilteredData() {
     if (status) filtered = filtered.filter(r => r.sale_status && r.sale_status === status);
     if (exclusive) filtered = filtered.filter(r => r.exclusive_model && r.exclusive_model === exclusive);
     if (tierSel.length) filtered = filtered.filter(r => tierSel.indexOf(r.tier || '__none__') >= 0);
-    if (document.getElementById('filterTarget') && document.getElementById('filterTarget').checked) {
-        filtered = filtered.filter(r => (typeof __TARGET !== 'undefined' && __TARGET) ? (r.item in __TARGET) : false);
-    }
     if (minScore > 0) filtered = filtered.filter(r => r.score >= minScore);
     if (search) filtered = filtered.filter(r => r.item.toLowerCase().includes(search));
     return filtered;
@@ -950,7 +947,7 @@ function onSearchInput() {
 }
 
 function getFilterSig() {
-    return ['filterCat','filterLabel','filterDecision','filterSeason','filterStatus','filterExclusive','filterMinScore','filterSearch','filterTarget']
+    return ['filterCat','filterLabel','filterDecision','filterSeason','filterStatus','filterExclusive','filterMinScore','filterSearch']
         .map(id => {
             let el = document.getElementById(id);
             if (!el) return '';

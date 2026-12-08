@@ -114,6 +114,13 @@ tr:hover{background:#f8fafd}
 .profit-neg{background:#DDF0E8;color:#1B7A5A}
 .profit-na{color:#C2CCCA;font-size:12px;cursor:help}
 
+/* 利润比（剔退GMV × (利润率−履约率−5.5%) ÷ 消耗 · 倍） */
+.pr-cell{text-align:right;padding-right:8px}
+.pr-cell span{display:inline-block;padding:1px 5px;border-radius:3px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;cursor:help}
+.pr-pos{background:#FBE3DE;color:#B23A2B}
+.pr-neg{background:#DDF0E8;color:#1B7A5A}
+.pr-na{color:#C2CCCA;font-size:12px;cursor:help}
+
 /* 库存（每日快照 · 7 个京东可同步仓 · 不随日期窗口变化） */
 .st-cell{text-align:right;padding-right:8px}
 .st{display:inline-block;padding:1px 5px;border-radius:3px;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;cursor:help;color:#2C3E50}
@@ -473,6 +480,7 @@ const COLS = [
     {id:'ret_rate', label:'退货率', type:'ret', vis:true, width:'86px'},
     {id:'fulfill_rate', label:'履约率', type:'fulfill', vis:true, width:'86px'},
     {id:'profit', label:'盈利水平', type:'profit', vis:true, width:'92px'},
+    {id:'profit_ratio', label:'利润比', type:'profit_ratio', vis:true, width:'92px', paid:true},
     {id:'stock', label:'库存', type:'stock', vis:true, width:'92px'},
     {id:'w7_stock', label:'7天回货', type:'incoming', vis:true, width:'130px'},
     {id:'w15_stock', label:'15天回货', type:'incoming', vis:true, width:'130px'},
@@ -753,6 +761,7 @@ function applyDateRange() {
         let _pp = calcProfit(r);
         r.profit = _pp ? _pp.profit : null;
         r.profit_parts = _pp;
+        r.profit_ratio = calcProfitRatio(r);
     }
     
     currentData = Object.values(aggBySpu);
@@ -1094,6 +1103,26 @@ function calcProfit(r) {
     return { margin: margin, fee: fee, ret: ret, profit: margin - fee - PROF_FIXED };
 }
 
+// 利润比 = (GMV × (1−退货率)) × (利润率 − 履约率 − 5.5%) ÷ 消耗
+// 每投入 1 元广告费能带回几元利润。>1 赚钱，<1 亏损。
+// 利润率 = calcProfit(r).profit（已扣广告费费率+扣点）
+function calcProfitRatio(r) {
+    let cp = r._cp || calcProfit(r);
+    if (!cp || cp.profit === null || cp.profit === undefined) return null;
+    let fr = r.fulfill_rate;
+    if (fr === null || fr === undefined) return null;
+    let ret = r.ret_rate;
+    if (ret === null || ret === undefined) ret = 0;
+    if (ret >= 1) ret = 0.995;
+    let netGmv = r.gmv * (1 - ret);
+    if (!netGmv || netGmv <= 0) return null;
+    let adSpend = r.ad_spend || 0;
+    if (adSpend <= 0) return null;
+    // profit 单位=%，fulfill_rate 单位=%，5.5 是固定扣减百分点
+    let netMargin = cp.profit / 100 - fr / 100 - 0.055;
+    return netGmv * netMargin / adSpend;
+}
+
 // 库存查表：stock_data.js 的 key 就是本页款号（构建侧已按两店池并集输出，源表无记录记 0）
 function stockOf(item) {
     if (typeof __STOCK === 'undefined' || !__STOCK || !item) return null;
@@ -1185,6 +1214,27 @@ function renderCell(r, col) {
             tip += '\n扣点 12.7%（固定，无CPS佣金）';
             tip += '\n随上方日期窗口联动；毛利率/退货率为静态属性。正=盈利(红)，负=亏损(绿)';
             return '<td class="profit-cell"><span class="' + cls + '" title="' + tip.replace(/"/g,'&quot;') + '">' + v.toFixed(1) + '%</span></td>';
+        }
+        case 'profit_ratio': {
+            // 利润比 = 剔退GMV × (利润率 − 履约率 − 5.5%) ÷ 消耗（倍）
+            let v = r.profit_ratio;
+            if (v === null || v === undefined) {
+                return '<td class="pr-cell"><span class="pr-na" title="利润率/履约率/消耗任一缺失，或窗口无成交/无付费">—</span></td>';
+            }
+            let cls = (v >= 0) ? 'pr-pos' : 'pr-neg';
+            let pp = r.profit_parts || {};
+            let fr = r.fulfill_rate;
+            let ret = r.ret_rate;
+            if (ret === null || ret === undefined) ret = 0;
+            if (ret >= 1) ret = 0.995;
+            let netGmv = r.gmv * (1 - ret);
+            let tip = '利润比 = 剔退GMV × (利润率 − 履约率 − 5.5%) ÷ 消耗';
+            tip += '\n剔退GMV = ' + (netGmv/10000).toFixed(1) + '万（GMV ' + (r.gmv/10000).toFixed(1) + '万 × (1−退货率 ' + (ret*100).toFixed(1) + '%)）';
+            tip += '\n利润率 ' + (pp.profit !== undefined && pp.profit !== null ? pp.profit.toFixed(1) : '—') + '%（毛利率 − 广告费费率 − 扣点）';
+            tip += '\n履约率 ' + (fr !== null && fr !== undefined ? fr.toFixed(1) : '—') + '%';
+            tip += '\n消耗 ¥' + (r.ad_spend || 0).toLocaleString();
+            tip += '\n每投入 1 元广告费，带回 ' + (v >= 0 ? '' : '') + v.toFixed(2) + ' 元利润。>1 赚钱，<1 亏损';
+            return '<td class="pr-cell"><span class="' + cls + '" title="' + tip.replace(/"/g,'&quot;') + '">×' + v.toFixed(2) + '</span></td>';
         }
         case 'stock': {
             // 库存＝每日「实时库存」快照，按款号汇总 7 个京东可同步仓的「可用库存」
@@ -1334,6 +1384,9 @@ function exportExcel() {
                     break;
                 case 'profit':
                     v = (r.profit === null || r.profit === undefined) ? '' : r.profit.toFixed(1)+'%';
+                    break;
+                case 'profit_ratio':
+                    v = (r.profit_ratio === null || r.profit_ratio === undefined) ? '' : '×'+r.profit_ratio.toFixed(2);
                     break;
                 case 'incoming':
                     v = (r[c.id] || '').toString();

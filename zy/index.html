@@ -105,6 +105,8 @@ tr:hover{background:#f8fafd}
 /* 履约率 */
 .fulfill-cell{text-align:center}
 .fulfill-val{font-weight:500;color:#3A6B5F}
+.fulfill-est{font-weight:400;color:#9AA8A4;font-style:italic;cursor:help}
+.fulfill-est sup{font-size:9px;color:#C0873A;font-style:normal;font-weight:700;margin-left:1px}
 .fulfill-na{color:#C2CCCA;font-size:12px;cursor:help}
 
 /* 盈利水平（毛利率 − 广告费费率 · 随日期窗口联动） */
@@ -742,6 +744,7 @@ function applyDateRange() {
             notes: m[13]||'', sale_season: m[14]||'', sale_status: m[15]||'', exclusive_model: m[16]||'',
             ret_rate: retOf(m[0]),
             fulfill_rate: fulfillOf(m[0]),
+            fulfill_src: fulfillSrcOf(m[0]),
             stock: stockOf(m[0]),
             stock_diff: stockDiffOf(m[0]),
             stock_absent: stockAbsentOf(m[0]),
@@ -1097,10 +1100,31 @@ function retOf(item) {
 }
 
 // 履约率查表：fulfill_data.js 的 key 就是本页款号，一次精确命中
+// 履约率查表：先实测（__FULFILL）→ 再品类估算（__FULFILLE）
+// ⚠️ 2026-12-10 新增品类兜底：BI 无该款时用同品类中位数估算，样本不足回退全店中位数。
+//    估算值必须与实测区分（返回 est 标记），否则利润比结论会被静默污染。
 function fulfillOf(item) {
-    if (typeof __FULFILL === 'undefined' || !__FULFILL || !item) return null;
-    let v = __FULFILL[item];
-    return (v === undefined || v === null) ? null : v;
+    if (!item) return null;
+    if (typeof __FULFILL !== 'undefined' && __FULFILL) {
+        let v = __FULFILL[item];
+        if (v !== undefined && v !== null) return v;
+    }
+    if (typeof __FULFILLE !== 'undefined' && __FULFILLE) {
+        let e = __FULFILLE[item];
+        if (e !== undefined && e !== null) return e;
+    }
+    return null;
+}
+// 该款的履约率来源：'real' 实测 / 'cat' 品类估算 / 'store' 全店估算 / null 无值
+function fulfillSrcOf(item) {
+    if (!item) return null;
+    if (typeof __FULFILL !== 'undefined' && __FULFILL && __FULFILL[item] !== undefined) return 'real';
+    if (typeof __FULFILLE !== 'undefined' && __FULFILLE && __FULFILLE[item] !== undefined) {
+        let info = (typeof __FULFILLINFO !== 'undefined' && __FULFILLINFO) ? __FULFILLINFO : {};
+        let sm = info.storeMedian;
+        return (sm !== undefined && __FULFILLE[item] === sm) ? 'store' : 'cat';
+    }
+    return null;
 }
 
 // 利润率 = 毛利率 − 消耗 ÷ 实收到账（实收到账 = GMV × (1 − 退货率)）
@@ -1211,13 +1235,30 @@ function renderCell(r, col) {
         }
         case 'fulfill': {
             // 履约率＝天猫旗舰店测款看板「履约率」商品级属性，按款号匹配
+            // 无实测时用同品类中位数估算（__FULFILLE），估算值加 * 并置灰区分
             let v = r.fulfill_rate;
             if (v === null || v === undefined) {
-                return '<td class="fulfill-cell"><span class="fulfill-na" title="该款不在天猫测款看板内，或无履约率数据">—</span></td>';
+                return '<td class="fulfill-cell"><span class="fulfill-na" title="该款无实测履约率，且所属品类样本不足无法估算">—</span></td>';
             }
-            let tip = '履约率 ' + v.toFixed(1) + '%';
-            tip += '\n来源：天猫旗舰店测款看板，按款号匹配。\n商品级静态属性，不随上方日期窗口变化。';
-            return '<td class="fulfill-cell"><span class="fulfill-val" title="' + tip.replace(/"/g,'&quot;') + '">' + v.toFixed(1) + '%</span></td>';
+            let src = r.fulfill_src;
+            let txt = v.toFixed(1) + '%';
+            if (src === 'real') {
+                let tip = '履约率 ' + v.toFixed(1) + '%（实测）';
+                tip += '\n来源：天猫旗舰店测款看板，按款号匹配。\n商品级静态属性，不随上方日期窗口变化。';
+                return '<td class="fulfill-cell"><span class="fulfill-val" title="' + tip.replace(/"/g,'&quot;') + '">' + txt + '</span></td>';
+            }
+            // 估算值：* 后缀 + 灰色 + 口径说明
+            let info = (typeof __FULFILLINFO !== 'undefined' && __FULFILLINFO) ? __FULFILLINFO : {};
+            let tip = '履约率 ' + v.toFixed(1) + '%（估算值，非实测）';
+            if (src === 'cat') {
+                tip += '\n该款在 BI 无履约率记录，用「同品类中位数」估算';
+                tip += '\n品类中位数基于该品类 ' + (info.minSamples || 10) + '+ 款实测值的中位，抗极值';
+            } else {
+                tip += '\n该款所属品类实测样本不足 ' + (info.minSamples || 10) + ' 款，回退「全店中位数」估算';
+            }
+            tip += '\n⚠️ 估算值会流入利润比，精度低于实测，参考时请注意';
+            tip += '\n估算覆盖：品类 ' + (info.estByCat || 0).toLocaleString() + ' 款 / 全店 ' + (info.estByStore || 0).toLocaleString() + ' 款';
+            return '<td class="fulfill-cell"><span class="fulfill-est" title="' + tip.replace(/"/g,'&quot;') + '">' + txt + '<sup>*</sup></span></td>';
         }
         case 'profit': {
             // 利润率 = 毛利率 − 消耗 ÷ (GMV × (1−退货率))；12.7% 扣点在利润比里扣
@@ -1417,7 +1458,8 @@ function exportExcel() {
                     v = (r.ret_rate === null || r.ret_rate === undefined) ? '' : (r.ret_rate*100).toFixed(1)+'%';
                     break;
                 case 'fulfill':
-                    v = (r.fulfill_rate === null || r.fulfill_rate === undefined) ? '' : r.fulfill_rate.toFixed(1)+'%';
+                    v = (r.fulfill_rate === null || r.fulfill_rate === undefined) ? ''
+                        : (r.fulfill_rate.toFixed(1) + '%' + (r.fulfill_src && r.fulfill_src !== 'real' ? '*估算' : ''));
                     break;
                 case 'stock':
                     v = (r.stock === null || r.stock === undefined) ? ''

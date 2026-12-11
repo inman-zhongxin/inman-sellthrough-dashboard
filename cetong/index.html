@@ -651,6 +651,18 @@ function renderStruct() {
             });
         rows.sort((a,b) => b[1] - a[1]);
         // 合计行利润比 = 各段利润额合计 ÷ 消耗合计（不能简单对倍率平均）
+        // ⚠️ 25年消耗的日粒度第三位在 __ST.d25 里是空的（25年付费只有月/全期报表，未回填日粒度），
+        //    structProfit 内部会回退到 AUX.d25.spendC/spendS。所以合计行不能再用「窗口内 s25 > 0」
+        //    当门槛，否则 25年利润比合计永远是「—」。改成取该行实际用到的消耗额作为权重。
+        function structProfitSpend(kind, name, spend, yr) {
+            let sp = spend;
+            if (yr === 25 && (!sp || sp <= 0)) {
+                const sc = (kind === 'c') ? ((AUX.d25 && AUX.d25.spendC) || {})
+                                          : ((AUX.d25 && AUX.d25.spendS) || {});
+                sp = sc[name] || 0;
+            }
+            return sp;
+        }
         let prTot26 = null, prTot25 = null;
         {
             let num26 = 0, num25 = 0, sp26 = 0, sp25 = 0;
@@ -660,9 +672,10 @@ function renderStruct() {
                     const v = structProfit(kind, n, g26, s26, 26);
                     if (v !== null) { num26 += v * s26; sp26 += s26; }
                 }
-                if (g25 > 0 && s25 > 0) {
+                const eff25 = structProfitSpend(kind, n, s25, 25);
+                if (g25 > 0 && eff25 > 0) {
                     const v = structProfit(kind, n, g25, s25, 25);
-                    if (v !== null) { num25 += v * s25; sp25 += s25; }
+                    if (v !== null) { num25 += v * eff25; sp25 += eff25; }
                 }
             });
             prTot26 = sp26 > 0 ? num26 / sp26 : null;

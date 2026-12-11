@@ -38,6 +38,9 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
 .chg-flat{color:#9ca3af}
 .chg-new{color:#3E9E99;font-weight:600}
 .struct-note{font-size:10px;color:#888;padding:6px 14px 8px;margin:0}
+#structCat td.pr-good,#structSea td.pr-good{color:#C0392B;font-weight:600}
+#structCat td.pr-bad,#structSea td.pr-bad{color:#1E8449;font-weight:600}
+#structCat td.pr-na,#structSea td.pr-na{color:#C2CCCA}
 @media (max-width:768px){
 .struct-wrap{flex-direction:column;padding:0 10px 12px}
 .struct-panel{min-width:0}
@@ -247,19 +250,19 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <h3>📂 类目销售结构<span class="win" id="structWinCat">窗口 7/1-9/6 · 26年 vs 25年同期</span></h3>
 <table id="structCat">
 <thead><tr>
-<th>品类</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th>退货率</th>
+<th>品类</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th>退货率</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="25年同期利润比（同一公式，消耗取25年京准通数据）">25年利润比</th>
 </tr></thead>
-<tbody><tr><td colspan="12" style="text-align:center;color:#888">加载中...</td></tr></tbody>
+<tbody><tr><td colspan="14" style="text-align:center;color:#888">加载中...</td></tr></tbody>
 </table>
-<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权</p>
+<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权 · <b>利润比</b>=(剔退GMV×(毛利率−广告费费率−履约率−5.5%))÷消耗，<span class="chg-up">红≥1</span><span class="chg-down">绿&lt;1</span>，与单品表同公式；毛利率/履约率按类目内各款GMV加权，<b>25年利润比</b>消耗取25年京准通数据（缺则该格「—」）</p>
 </div>
 <div class="struct-panel">
 <h3>🍂 季节销售结构<span class="win" id="structWinSea">窗口 7/1-9/6 · 26年 vs 25年同期</span></h3>
 <table id="structSea">
 <thead><tr>
-<th>季节</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th>
+<th>季节</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="25年同期利润比（同一公式，消耗取25年京准通数据）">25年利润比</th>
 </tr></thead>
-<tbody><tr><td colspan="11" style="text-align:center;color:#888">加载中...</td></tr></tbody>
+<tbody><tr><td colspan="13" style="text-align:center;color:#888">加载中...</td></tr></tbody>
 </table>
 <p class="struct-note">口径：店铺全店成交 · 季节=商品销售季节属性，25年款按26年标签反查（匹配率99.8%） · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」</p>
 </div>
@@ -592,9 +595,40 @@ function renderStruct() {
     const wcSuffix = has25 ? ' · 26年 vs 25年同期' : ' · 26年（无25年同期数据）';
     const wc = document.getElementById('structWinCat'); if (wc) wc.textContent = winTxt + wcSuffix;
     const ws = document.getElementById('structWinSea'); if (ws) ws.textContent = winTxt + wcSuffix;
-    function build(agg26, agg25, names, hasRet) {
-        let tg26 = 0, tu26 = 0, ts26 = 0, tg25 = 0, tu25 = 0;
-        names.forEach(n => { tg26 += agg26[n][0]; tu26 += agg26[n][1]; ts26 += (agg26[n][2]||0); tg25 += agg25[n][0]; tu25 += agg25[n][1]; });
+    // ── 结构表利润比（类目/季节级） ──
+    // 公式与单品表一致：利润比 = (GMV×(1−退货率)) × (毛利率 − 广告费费率 − 履约率 − 5.5%) ÷ 消耗
+    // 输入来自 __STAUX：类目/季节的加权毛利率 margin、退货率 ret、履约率 ful、消耗 spend
+    const AUX = (typeof __STAUX !== 'undefined' && __STAUX) ? __STAUX : {d26:{c:{},s:{}},d25:{c:{},s:{},spendC:{},spendS:{}}};
+    const PROF_FIXED_STRUCT = 0.055;   // POP 固定费率 5.5%
+    function structProfit(kind, name, gmv, spend, yr) {
+        const a = (yr === 25)
+            ? (AUX.d25 && AUX.d25[kind] ? AUX.d25[kind][name] : null)
+            : (AUX.d26 && AUX.d26[kind] ? AUX.d26[kind][name] : null);
+        if (!a) return null;
+        let sp = spend;
+        if (yr === 25) {
+            // 25年消耗：优先用窗口内求和；无窗口数据时退回全期类目消耗
+            if (!sp || sp <= 0) {
+                const sc = (kind === 'c') ? (AUX.d25.spendC || {}) : (AUX.d25.spendS || {});
+                sp = sc[name] || 0;
+            }
+        }
+        if (!sp || sp <= 0) return null;
+        if (a.margin === null || a.margin === undefined) return null;
+        let ret = (a.ret === null || a.ret === undefined) ? 0 : a.ret;
+        if (ret >= 1) ret = 0.995;
+        const ful = (a.ful === null || a.ful === undefined) ? null : a.ful;
+        if (ful === null) return null;   // 履约率缺失 → 无法算（POP 需扣履约率）
+        const netGmv = gmv * (1 - ret);
+        if (!netGmv || netGmv <= 0) return null;
+        // 广告费费率 = 消耗 / 剔退GMV × 100（百分点）
+        const adFeePct = sp / netGmv * 100;
+        const netMarginPct = a.margin - adFeePct - ful - PROF_FIXED_STRUCT * 100;
+        return netGmv * (netMarginPct / 100) / sp;
+    }
+    function build(agg26, agg25, names, hasRet, kind) {
+        let tg26 = 0, tu26 = 0, ts26 = 0, tg25 = 0, tu25 = 0, ts25 = 0;
+        names.forEach(n => { tg26 += agg26[n][0]; tu26 += agg26[n][1]; ts26 += (agg26[n][2]||0); tg25 += agg25[n][0]; tu25 += agg25[n][1]; ts25 += (agg25[n][2]||0); });
         let retTot = null;
         if (hasRet) {
             let rn = 0, rd = 0;
@@ -606,17 +640,43 @@ function renderStruct() {
         }
         const rows = names.filter(n => agg26[n][0] > 0 || agg25[n][0] > 0 || agg26[n][1] > 0 || agg25[n][1] > 0)
             .map(n => {
-                const g26 = agg26[n][0], u26 = agg26[n][1], s26 = (agg26[n][2]||0), g25 = agg25[n][0], u25 = agg25[n][1];
+                const g26 = agg26[n][0], u26 = agg26[n][1], s26 = (agg26[n][2]||0), g25 = agg25[n][0], u25 = agg25[n][1], s25 = (agg25[n][2]||0);
                 const p26g = tg26 ? g26/tg26*100 : 0, p25g = tg25 ? g25/tg25*100 : 0;
                 const p26u = tu26 ? u26/tu26*100 : 0, p25u = tu25 ? u25/tu25*100 : 0;
                 const p26s = ts26 ? s26/ts26*100 : 0;
                 const ret = (hasRet && typeof RC[n] === 'number') ? RC[n] * 100 : null;
-                return [n, g26/10000, p26g, has25?p25g:null, has25?yoyOf(g26,g25):null, u26/10000, p26u, has25?p25u:null, has25?yoyOf(u26,u25):null, s26/10000, p26s, ret];
+                const pr26 = structProfit(kind, n, g26, s26, 26);
+                const pr25 = structProfit(kind, n, g25, s25, 25);
+                return [n, g26/10000, p26g, has25?p25g:null, has25?yoyOf(g26,g25):null, u26/10000, p26u, has25?p25u:null, has25?yoyOf(u26,u25):null, s26/10000, p26s, ret, pr26, pr25];
             });
         rows.sort((a,b) => b[1] - a[1]);
-        return {rows: rows, tg: tg26/10000, tu: tu26/10000, ts: ts26/10000, tg25: tg25/10000, tu25: tu25/10000, retTot: retTot};
+        // 合计行利润比 = 各段利润额合计 ÷ 消耗合计（不能简单对倍率平均）
+        let prTot26 = null, prTot25 = null;
+        {
+            let num26 = 0, num25 = 0, sp26 = 0, sp25 = 0;
+            names.forEach(n => {
+                const g26 = agg26[n][0], s26 = (agg26[n][2]||0), g25 = agg25[n][0], s25 = (agg25[n][2]||0);
+                if (g26 > 0 && s26 > 0) {
+                    const v = structProfit(kind, n, g26, s26, 26);
+                    if (v !== null) { num26 += v * s26; sp26 += s26; }
+                }
+                if (g25 > 0 && s25 > 0) {
+                    const v = structProfit(kind, n, g25, s25, 25);
+                    if (v !== null) { num25 += v * s25; sp25 += s25; }
+                }
+            });
+            prTot26 = sp26 > 0 ? num26 / sp26 : null;
+            prTot25 = sp25 > 0 ? num25 / sp25 : null;
+        }
+        return {rows: rows, tg: tg26/10000, tu: tu26/10000, ts: ts26/10000, tg25: tg25/10000, tu25: tu25/10000,
+                 retTot: retTot, prTot26: prTot26, prTot25: prTot25};
     }
-    function fill(tid, rows, tg, tu, ts, tg25, tu25, hasRet, retTot) {
+    function prCell(v) {
+        if (v === null || v === undefined || !isFinite(v)) return '<td class="pr-na">—</td>';
+        const cls = v >= 1 ? 'pr-good' : 'pr-bad';
+        return '<td class="' + cls + '">×' + v.toFixed(2) + '</td>';
+    }
+    function fill(tid, rows, tg, tu, ts, tg25, tu25, hasRet, retTot, prTot26, prTot25) {
         const tb = document.getElementById(tid).getElementsByTagName('tbody')[0];
         if (!tb) return;
         let html = '';
@@ -626,6 +686,7 @@ function renderStruct() {
               + (has25 ? '<td>100%</td>' + yoyCell(yoyOf(tu, tu25)) : '<td>—</td><td>—</td>')
               + '<td>' + ts.toFixed(2) + '</td><td>100%</td>'
               + (hasRet ? '<td>' + (retTot === null ? '—' : retTot.toFixed(1) + '%') + '</td>' : '')
+              + prCell(prTot26) + prCell(prTot25)
               + '</tr>';
         rows.forEach(r => {
             html += '<tr><td>' + r[0] + '</td>'
@@ -640,14 +701,15 @@ function renderStruct() {
                 + '<td>' + r[9].toFixed(2) + '</td>'
                 + '<td>' + r[10].toFixed(1) + '%</td>'
                 + (hasRet ? '<td>' + (r[11] === null ? '—' : r[11].toFixed(1) + '%') + '</td>' : '')
+                + prCell(r[12]) + prCell(r[13])
                 + '</tr>';
         });
         tb.innerHTML = html;
     }
-    const rc = build(a26c, a25c, cats, true);
-    const rs = build(a26s, a25s, seas, false);
-    fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot);
-    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null);
+    const rc = build(a26c, a25c, cats, true, 'c');
+    const rs = build(a26s, a25s, seas, false, 's');
+    fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot, rc.prTot26, rc.prTot25);
+    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null, rs.prTot26, rs.prTot25);
 }
 
 function init() {

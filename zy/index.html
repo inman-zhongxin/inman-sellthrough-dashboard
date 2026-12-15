@@ -623,9 +623,21 @@ function renderStruct() {
         if (!a) return null;
         let sp = spend;
         if (yr === 25) {
+            // 25年消耗：优先用窗口内逐日求和（与分子 GMV 同期间）；缺失才退回全期类目消耗
             if (!sp || sp <= 0) {
-                const sc = (kind === 'c') ? (AUX.d25.spendC || {}) : (AUX.d25.spendS || {});
-                sp = sc[name] || 0;
+                const dd = (kind === 'c') ? (AUX.d25.spendCD || {}) : (AUX.d25.spendSD || {});
+                let sum = 0, hit = false;
+                for (const d in dd) {
+                    if (d >= y25from && d <= y25to) {
+                        const m = dd[d];
+                        if (m && m[name] !== undefined) { sum += m[name]; hit = true; }
+                    }
+                }
+                if (hit && sum > 0) sp = sum;
+                else {
+                    const sc = (kind === 'c') ? (AUX.d25.spendC || {}) : (AUX.d25.spendS || {});
+                    sp = sc[name] || 0;
+                }
             }
         }
         if (!sp || sp <= 0) return null;
@@ -663,12 +675,24 @@ function renderStruct() {
             });
         rows.sort((a,b) => b[1] - a[1]);
         // 25年消耗的日粒度第三位在 __ST.d25 里是空的（25年付费只有月/全期报表，
-        // 没有回填到日粒度），structProfit 内部会回退到 AUX.d25.spendC/spendS。
+        // 没有回填到日粒度），structProfit 内部改用 AUX.d25.spendCD/spendSD 按窗口求和。
         // 所以合计行不能再用「窗口内 s25 > 0」当门槛，否则 25年利润比合计永远是「—」。
         // 这里改成：只要该行能算出利润比，就取它实际用到的消耗额作为权重。
         function structProfitSpend(kind, name, spend, yr) {
             let sp = spend;
             if (yr === 25 && (!sp || sp <= 0)) {
+                // ① 优先用日粒度按窗口求和（y25from~y25to），与分子 GMV 同一期间
+                const dd = (kind === 'c') ? ((AUX.d25 && AUX.d25.spendCD) || {})
+                                          : ((AUX.d25 && AUX.d25.spendSD) || {});
+                let sum = 0, hit = false;
+                for (const d in dd) {
+                    if (d >= y25from && d <= y25to) {
+                        const m = dd[d];
+                        if (m && m[name] !== undefined) { sum += m[name]; hit = true; }
+                    }
+                }
+                if (hit && sum > 0) return sum;
+                // ② 回退：全窗口合计
                 const sc = (kind === 'c') ? ((AUX.d25 && AUX.d25.spendC) || {})
                                           : ((AUX.d25 && AUX.d25.spendS) || {});
                 sp = sc[name] || 0;

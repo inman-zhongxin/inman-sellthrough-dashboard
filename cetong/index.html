@@ -608,10 +608,21 @@ function renderStruct() {
         if (!a) return null;
         let sp = spend;
         if (yr === 25) {
-            // 25年消耗：优先用窗口内求和；无窗口数据时退回全期类目消耗
+            // 25年消耗：优先用窗口内逐日求和（与分子 GMV 同期间）；缺失才退回全期类目消耗
             if (!sp || sp <= 0) {
-                const sc = (kind === 'c') ? (AUX.d25.spendC || {}) : (AUX.d25.spendS || {});
-                sp = sc[name] || 0;
+                const dd = (kind === 'c') ? (AUX.d25.spendCD || {}) : (AUX.d25.spendSD || {});
+                let sum = 0, hit = false;
+                for (const d in dd) {
+                    if (d >= y25from && d <= y25to) {
+                        const m = dd[d];
+                        if (m && m[name] !== undefined) { sum += m[name]; hit = true; }
+                    }
+                }
+                if (hit && sum > 0) sp = sum;
+                else {
+                    const sc = (kind === 'c') ? (AUX.d25.spendC || {}) : (AUX.d25.spendS || {});
+                    sp = sc[name] || 0;
+                }
             }
         }
         if (!sp || sp <= 0) return null;
@@ -658,6 +669,18 @@ function renderStruct() {
         function structProfitSpend(kind, name, spend, yr) {
             let sp = spend;
             if (yr === 25 && (!sp || sp <= 0)) {
+                // ① 优先用日粒度按窗口求和（y25from~y25to），与分子 GMV 同一期间
+                const dd = (kind === 'c') ? ((AUX.d25 && AUX.d25.spendCD) || {})
+                                          : ((AUX.d25 && AUX.d25.spendSD) || {});
+                let sum = 0, hit = false;
+                for (const d in dd) {
+                    if (d >= y25from && d <= y25to) {
+                        const m = dd[d];
+                        if (m && m[name] !== undefined) { sum += m[name]; hit = true; }
+                    }
+                }
+                if (hit && sum > 0) return sum;
+                // ② 回退：全窗口合计（日粒度缺失时用，会因期间不一致略偏低）
                 const sc = (kind === 'c') ? ((AUX.d25 && AUX.d25.spendC) || {})
                                           : ((AUX.d25 && AUX.d25.spendS) || {});
                 sp = sc[name] || 0;

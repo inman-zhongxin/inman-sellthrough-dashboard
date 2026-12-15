@@ -42,6 +42,7 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
 #structCat td.pr-good,#structSea td.pr-good{color:#C0392B;font-weight:600}
 #structCat td.pr-bad,#structSea td.pr-bad{color:#1E8449;font-weight:600}
 #structCat td.pr-na,#structSea td.pr-na{color:#C2CCCA}
+#structCat td.pr-neg,#structSea td.pr-neg{color:#fff;background:#C0392B;font-weight:700;cursor:help}
 @media (max-width:768px){
 .struct-wrap{flex-direction:column;padding:0 10px 12px}
 .struct-panel{min-width:0}
@@ -249,7 +250,7 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 </tr></thead>
 <tbody><tr><td colspan="14" style="text-align:center;color:#888">加载中...</td></tr></tbody>
 </table>
-<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年京准通数据） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权 · <b>利润比</b>=(剔退GMV×(毛利率−广告费费率−12.7%))÷消耗，<span class="chg-up">红≥1</span><span class="chg-down">绿&lt;1</span>，与单品表同公式（自营不扣履约率）；毛利率按类目内各款GMV加权，<b>25年利润比</b>消耗取25年京准通数据（已按 25年7/1–12/31 同期窗口过滤）；<span class="struct-warn">⚠️ 25年京准通原始报表缺 7/9/11 三个月</span>，25年消耗仅含 8/10/12 月，分母偏小 → <b>25年利润比系统性虚高约 2~3 倍，只可看品类间相对高低、不可与26年直接比绝对倍率</b>；补齐这三个月报表后重跑即自动修正</p>
+<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年京准通数据） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权 · <b>利润比</b>=(剔退GMV×(毛利率−广告费费率−12.7%))÷消耗，<span class="chg-up">红≥1</span><span class="chg-down">绿&lt;1</span>，与单品表同公式（自营不扣履约率）；毛利率按类目内各款GMV加权，<b>25年利润比</b>消耗取25年京准通数据（已按 25年7/1–12/31 同期窗口过滤，且按日粒度对齐当前窗口）；<span class="struct-warn">⚠️ 25年京准通原始报表缺 7/9/11 三个月</span>，25年消耗仅剩 8/10/12 月（约 69 万），而同期 GMV 覆盖完整 6 个月（约 4,540 万）→ 分母严重偏小，<b>25年利润比虚高 3~4 倍（当前约 ×17 vs 26年 ×5），只可看品类间相对高低、不可与26年直接比绝对倍率</b>；补齐这三个月报表后重跑即自动修正</p>
 </div>
 <div class="struct-panel">
 <h3>🍂 季节销售结构<span class="win" id="structWinSea">窗口 7/1-10/5 · 26年 vs 25年同期</span></h3>
@@ -722,6 +723,8 @@ function renderStruct() {
     }
     function prCell(v) {
         if (v === null || v === undefined || !isFinite(v)) return '<td class="pr-na">—</td>';
+        // 负值 = 该品类投入产出倒挂（消耗 > 净边际贡献），是真实业务结论，不隐藏
+        if (v < 0) return '<td class="pr-neg" title="消耗大于净边际贡献，该品类投放亏损">×' + v.toFixed(2) + ' 亏</td>';
         const cls = v >= 1 ? 'pr-good' : 'pr-bad';
         return '<td class="' + cls + '">×' + v.toFixed(2) + '</td>';
     }

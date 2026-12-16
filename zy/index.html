@@ -43,23 +43,6 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
 #structCat td.pr-bad,#structSea td.pr-bad{color:#1E8449;font-weight:600}
 #structCat td.pr-na,#structSea td.pr-na{color:#C2CCCA}
 #structCat td.pr-neg,#structSea td.pr-neg{color:#fff;background:#C0392B;font-weight:700;cursor:help}
-/* ── 付费消耗日趋势看板 ── */
-.adk-panel{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin:0 24px 14px}
-.adk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff}
-.adk-head h3{font-size:13px;margin:0;font-weight:600}
-.adk-head .win{font-weight:400;font-size:10px;opacity:.85;margin-left:6px}
-.adk-tabs{display:flex;gap:6px}
-.adk-tabs button{padding:3px 11px;border:1px solid rgba(255,255,255,.45);border-radius:12px;font-size:11px;background:transparent;color:#fff;cursor:pointer;transition:all .15s}
-.adk-tabs button:hover{background:rgba(255,255,255,.18)}
-.adk-tabs button.on{background:#fff;color:#1a3a5c;border-color:#fff;font-weight:700}
-.adk-body{padding:10px 8px 2px}
-.adk-kpi{display:flex;flex-wrap:wrap;gap:22px;padding:8px 14px 10px;border-top:1px dashed #e8edf3;font-size:11px;color:#555}
-.adk-kpi b{font-size:13px;color:#1f4e79;margin-left:2px}
-.adk-kpi .k-up{color:#C0392B;font-weight:700}
-.adk-kpi .k-down{color:#1E8449;font-weight:700}
-.adk-note{font-size:10px;color:#888;padding:6px 14px 8px;margin:0;border-top:1px dashed #e8edf3}
-.adk-tip{position:fixed;z-index:9999;background:rgba(23,42,64,.94);color:#fff;font-size:11px;line-height:1.55;padding:6px 9px;border-radius:5px;pointer-events:none;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-.adk-tip b{color:#7fd4ff}
 @media (max-width:768px){
 .struct-wrap{flex-direction:column;padding:0 10px 12px}
 .struct-panel{min-width:0}
@@ -258,21 +241,6 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <button onclick="structQuick(0)">全期</button>
 <span style="color:#999">同比 = 25年同月日（25年数据覆盖6/1-12/31） · ⚠️ 秋促错位：25年秋促9/19-9/25、26年提前至9/14-9/21，9月按月对齐同比会失真，需拆分「日常 / 大促」两段看</span>
 </div>
-<!-- 付费消耗日趋势看板（放在类目销售结构上方） -->
-<div class="adk-panel">
-<div class="adk-head">
-<h3>💰 付费消耗日趋势<span class="win" id="adkWin">加载中…</span></h3>
-<div class="adk-tabs" id="adkTabs">
-<button id="adkT0" class="on" onclick="adkSwitch(0)">消耗</button>
-<button id="adkT1" onclick="adkSwitch(1)">实付</button>
-<button id="adkT2" onclick="adkSwitch(2)">利润比</button>
-</div>
-</div>
-<div class="adk-body"><div id="adkChart"><div style="text-align:center;color:#888;font-size:11px;padding:24px">加载中...</div></div></div>
-<div class="adk-kpi" id="adkKpi"></div>
-<p class="adk-note">口径：<b>消耗</b>=京准通当日付费推广消耗（全店，含无法归入类目的店铺推广）· <b>实付</b>=全店GMV×(1−退货率)，退货率按当日成交的类目构成加权（理论最终退货率）· <b>利润比</b>=(实付×(毛利率−广告费费率−12.7%))÷消耗，毛利率按当日类目构成加权，红线 ×1 为盈亏平衡；<span style="color:#B8860B;font-weight:600">⚠️ 利润比为当日快照，受大促当天高消耗/低转化影响会剧烈波动</span>，判断效率优先看右侧汇总的「窗口加权利润比」· 时间窗口跟随上方「时间窗口」选择器</p>
-</div>
-
 <div class="struct-wrap">
 <div class="struct-panel">
 <h3>📂 类目销售结构<span class="win" id="structWinCat">窗口 7/1-10/5 · 26年 vs 25年同期</span></h3>
@@ -299,8 +267,8 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <div class="ops-wrap">
 <style>.ops-wrap{margin:0 24px 14px;border:1px solid #d9e2ec;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}summary.ops-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff;font-size:13px;font-weight:700;cursor:pointer;list-style:none}summary.ops-head::-webkit-details-marker{display:none}.ops-arr{display:inline-block;font-size:10px;margin-left:8px;opacity:.9;transition:transform .15s}details[open] .ops-arr{transform:rotate(90deg)}.ops-meta{font-size:10px;font-weight:400;opacity:.85}.ops-grid{display:grid;grid-template-columns:repeat(3,1fr)}.ops-col{padding:9px 13px 11px;font-size:11.5px;line-height:1.62;color:#374151}.ops-col+.ops-col{border-left:1px dashed #e8edf3}.ops-c1{border-top:3px solid #2d6a9f}.ops-c2{border-top:3px solid #d97706}.ops-c3{border-top:3px solid #15803d}.ops-ct{font-size:12px;font-weight:700;margin-bottom:5px}.ops-c1 .ops-ct{color:#1f4e79}.ops-c2 .ops-ct{color:#b45309}.ops-c3 .ops-ct{color:#15803d}.ops-col ul{margin:0;padding:0;list-style:none}.ops-col li{position:relative;padding-left:11px;margin-bottom:6px}.ops-col li:last-child{margin-bottom:0}.ops-col li:before{content:'';position:absolute;left:1px;top:7px;width:4px;height:4px;border-radius:50%}.ops-c1 li:before{background:#2d6a9f}.ops-c2 li:before{background:#d97706}.ops-c3 li:before{background:#15803d}.ops-up{color:#dc2626;font-weight:700}.ops-down{color:#16a34a;font-weight:700}.ops-item{color:#1f4e79;font-weight:700;background:#eef4fb;border-radius:3px;padding:0 4px}.ops-foot{padding:6px 14px 8px;font-size:10px;color:#9aa5b1;border-top:1px dashed #e8edf3}@media(max-width:980px){.ops-grid{grid-template-columns:1fr}.ops-col+.ops-col{border-left:none;border-top:1px dashed #e8edf3}}</style>
 <details open>
-<summary class="ops-head"><span>🎯 运营建议 · 数据诊断 → 问题归因 → 调整方案<span class="ops-arr">▶</span></span><span class="ops-meta">数据窗口 近7天 12/8–12/14 · 近30天 11/15–12/14 vs 25年同期 · 新品近15天加购 · 12-15 生成</span></summary>
-<div class="ops-grid"><div class="ops-col ops-c1"><div class="ops-ct">① 数据诊断</div><ul><li><b>近7天</b>（12/8–12/14）：GMV 193.4万（同比 <span class="ops-up">+7.5%</span>、环比前7天 <span class="ops-up">+108.1%</span>）、UV 39.7万（同比 <span class="ops-up">+24.6%</span>）；转化率 1.41%、客单 348元</li><li><b>近30天</b>（11/15–12/14）：GMV 538.9万（同比 <span class="ops-up">+0.4%</span>）、UV 142.9万（同比 <span class="ops-up">+29.9%</span>）、访客价值 3.8元（同比 <span class="ops-down">-22.7%</span>）</li><li><b>类目分化</b>（近30天）：毛呢大衣 <span class="ops-up">+36.8%</span>、毛衣/针织衫 <span class="ops-up">+23.6%</span> 领涨；外套 <span class="ops-down">-21.5%</span>、衬衫 <span class="ops-down">-20.9%</span> 拖累；其中 外套 近7天 <span class="ops-down">-60.8%</span>（跌幅加深）</li><li><b>切季结构</b>（近30天）：秋款 144.6万（占 26.8%、同比 <span class="ops-up">+30.3%</span>）｜冬款 357.4万（占 66.3%、较去年同期 <span class="ops-down">-5.8pp</span>、同比 <span class="ops-down">-7.6%</span>）；冬款近7天日均环比 <span class="ops-up">+146.5%</span></li><li><b>付费</b>：近7天 消耗 8.2万、ROI 12.0:1；近30天 消耗 26.7万、ROI 10.9:1</li></ul></div><div class="ops-col ops-c2"><div class="ops-ct">② 问题归因</div><ul><li><b>近7天动量</b>：日均 27.6万 vs 近30天日均 18.0万，高 54% → 动销加速，保持投放节奏</li></ul></div><div class="ops-col ops-c3"><div class="ops-ct">③ 调整方案</div><ul><li><b>【新品观察】</b>近45天上新 82 款（近15天有加购 82 款）：高潜 <span class="ops-item">18718151</span> 加购率17%、<span class="ops-item">F18647914</span> 加购率15%、<span class="ops-item">18718067</span> 加购率13% → 优先补曝光测图测词，加购率稳则进入放量池；加购旺未成交 <span class="ops-item">F18647850</span> 加购率13%、<span class="ops-item">18718030</span> 加购率11% → 优先排查价格/详情/评价承接</li><li><b>【外套】</b>近30天 GMV 21.2万、同比 <span class="ops-down">-21.5%</span> → 当季主力：主推款换场景主图/短视频测点击率，核心词出价 +10–15%；评价数偏低的款优先补评</li><li><b>【绿灯补量】</b>绿灯低 UV 高潜 219 款（12/08–12/14，如 <span class="ops-item">18549084</span>·女士牛仔裤、<span class="ops-item">18647300</span>·女士毛衣/针织衫）→ 推荐位/信息流补量至品类绿灯中位 UV 水平，加购率维持则继续放量</li><li><b>【红灯处置】</b>红灯 231 款（12/08–12/14）（女士外套、女士毛衣/针织衫 为主）→ 暂停付费加投；过季款转清仓/尾货，当季款先做图/价诊断再汰换</li></ul></div></div>
+<summary class="ops-head"><span>🎯 运营建议 · 数据诊断 → 问题归因 → 调整方案<span class="ops-arr">▶</span></span><span class="ops-meta">数据窗口 近7天 12/9–12/15 · 近30天 11/16–12/15 vs 25年同期 · 新品近15天加购 · 12-16 生成</span></summary>
+<div class="ops-grid"><div class="ops-col ops-c1"><div class="ops-ct">① 数据诊断</div><ul><li><b>近7天</b>（12/9–12/15）：GMV 202.6万（同比 <span class="ops-up">+15.4%</span>、环比前7天 <span class="ops-up">+109.0%</span>）、UV 41.8万（同比 <span class="ops-up">+28.3%</span>）；转化率 1.37%、客单 354元</li><li><b>近30天</b>（11/16–12/15）：GMV 552.4万（同比 <span class="ops-up">+2.8%</span>）、UV 144.8万（同比 <span class="ops-up">+30.4%</span>）、访客价值 3.8元（同比 <span class="ops-down">-21.2%</span>）</li><li><b>类目分化</b>（近30天）：毛呢大衣 <span class="ops-up">+40.2%</span>、毛衣/针织衫 <span class="ops-up">+25.1%</span> 领涨；外套 <span class="ops-down">-24.0%</span>、衬衫 <span class="ops-down">-21.9%</span> 拖累；其中 外套 近7天 <span class="ops-down">-60.5%</span>（跌幅加深）</li><li><b>切季结构</b>（近30天）：秋款 145.6万（占 26.4%、同比 <span class="ops-up">+31.4%</span>）｜冬款 370.2万（占 67.0%、较去年同期 <span class="ops-down">-5.1pp</span>、同比 <span class="ops-down">-4.5%</span>）；冬款近7天日均环比 <span class="ops-up">+144.4%</span></li><li><b>付费</b>：近7天 消耗 7.5万、ROI 11.9:1；近30天 消耗 26.1万、ROI 11.0:1</li></ul></div><div class="ops-col ops-c2"><div class="ops-ct">② 问题归因</div><ul><li><b>近7天动量</b>：日均 28.9万 vs 近30天日均 18.4万，高 57% → 动销加速，保持投放节奏</li></ul></div><div class="ops-col ops-c3"><div class="ops-ct">③ 调整方案</div><ul><li><b>【新品观察】</b>近45天上新 83 款（近15天有加购 83 款）：高潜 <span class="ops-item">18718151</span> 加购率18%、<span class="ops-item">F18647914</span> 加购率15%、<span class="ops-item">18718067</span> 加购率13% → 优先补曝光测图测词，加购率稳则进入放量池；加购旺未成交 <span class="ops-item">F18647850</span> 加购率14%、<span class="ops-item">18718087</span> 加购率12% → 优先排查价格/详情/评价承接</li><li><b>【外套】</b>近30天 GMV 20.8万、同比 <span class="ops-down">-24.0%</span> → 当季主力：主推款换场景主图/短视频测点击率，核心词出价 +10–15%；评价数偏低的款优先补评</li><li><b>【绿灯补量】</b>绿灯低 UV 高潜 217 款（12/09–12/15，如 <span class="ops-item">18647228</span>·女士外套、<span class="ops-item">18637384</span>·女士衬衫）→ 推荐位/信息流补量至品类绿灯中位 UV 水平，加购率维持则继续放量</li><li><b>【红灯处置】</b>红灯 227 款（12/09–12/15）（女士外套、女士毛衣/针织衫 为主）→ 暂停付费加投；过季款转清仓/尾货，当季款先做图/价诊断再汰换</li></ul></div></div>
 <div class="ops-foot">口径：全店成交数据 + 在产款转化指标 · 诊断窗口统一为近7天/近30天（vs 25年同期）· 灯数口径与页面默认「近7天」窗口一致（周中数据不足7天时时序窗口不按周截断）；点击标题可折叠</div>
 </details>
 </div>
@@ -798,238 +766,7 @@ function renderStruct() {
     const rc = build(a26c, a25c, cats, true, 'c');
     const rs = build(a26s, a25s, seas, false, 's');
     fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot, rc.prTot26, rc.prTot25);
-    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rc.tg25, rc.tu25, false, null, rs.prTot26, rs.prTot25);
-    // 付费消耗看板跟随同一窗口
-    try { _adDays = _adCollect(from, to, AUX, PROF_FIXED_STRUCT); _renderAdChart(); }
-    catch(e) { console.error('adTrend', e); }
-}
-
-// ═══════════════════════════════════════════════════════════
-// 付费消耗日趋势看板（柱形图 · 消耗 / 实付 / 利润比 三维度切换）
-// ═══════════════════════════════════════════════════════════
-var AD_METRICS = [
-    { id: 'spend', name: '消耗', unit: '元',  color: '#2d6a9f', grad: 'adg1' },
-    { id: 'paid',  name: '实付', unit: '元',  color: '#c2410c', grad: 'adg2' },
-    { id: 'profit',name: '利润比', unit: '倍', color: '#7c3aed', grad: 'adg3' }
-];
-var adMetricIdx = 0, _adDays = [];
-
-function adkSwitch(i) {
-    adMetricIdx = i;
-    AD_METRICS.forEach((m, j) => {
-        const b = document.getElementById('adkT' + j);
-        if (b) b.className = (j === i ? 'on' : '');
-    });
-    _renderAdChart();
-}
-
-// 日粒度取数：消耗 + 全店GMV + 逐类目GMV（用于加权毛利率/退货率）
-function _adCollect(from, to, AUX, FIX) {
-    const S = (typeof __ST !== 'undefined') ? __ST : null;
-    if (!S || !S.d26) return [];
-    const cats = S.cats || [];
-    const ac = (AUX.d26 && AUX.d26.c) ? AUX.d26.c : {};
-    const days = Object.keys(S.d26).sort().filter(d => d >= from && d <= to);
-    const out = [];
-    days.forEach(d => {
-        const row = S.d26[d];
-        if (!row || !row.c) return;
-        let gmv = 0, spend = 0;
-        let wMarg = 0, wRet = 0, wGmv = 0;
-        cats.forEach(n => {
-            const a = row.c[n];
-            if (!a) return;
-            const g = a[0] || 0;
-            gmv += g;
-            spend += (a[2] || 0);
-            const p = ac[n];
-            if (p && p.margin !== null && p.margin !== undefined && g > 0) {
-                wMarg += p.margin * g;
-                const r0 = (p.ret === null || p.ret === undefined) ? 0 : p.ret;
-                wRet += (r0 >= 1 ? 0.995 : r0) * g;
-                wGmv += g;
-            }
-        });
-        // 无 GMV 的天（纯消耗日）用全店加权值兜底
-        const margin = wGmv > 0 ? wMarg / wGmv : null;
-        const ret = wGmv > 0 ? wRet / wGmv : 0;
-        const paid = gmv * (1 - ret);
-        let profit = null;
-        if (margin !== null && spend > 0 && paid > 0) {
-            const feePct = spend / paid * 100;
-            const netMargin = margin - feePct - FIX * 100;
-            profit = paid * (netMargin / 100) / spend;
-        }
-        out.push({ d: d, gmv: gmv, spend: spend, paid: paid, profit: profit, margin: margin, ret: ret });
-    });
-    return out;
-}
-
-function _renderAdChart() {
-    const box = document.getElementById('adkChart');
-    if (!box) return;
-    const m = AD_METRICS[adMetricIdx];
-    const days = _adDays;
-    const wEl = document.getElementById('adkWin');
-    if (wEl && days.length) {
-        wEl.textContent = '窗口 ' + days[0].d.slice(5).replace('-', '/') + '-' + days[days.length - 1].d.slice(5).replace('-', '/')
-                        + ' · ' + days.length + ' 天 · 26年';
-    }
-    if (!days.length) {
-        box.innerHTML = '<div style="text-align:center;color:#888;font-size:11px;padding:24px">该窗口无付费消耗数据</div>';
-        return;
-    }
-    const n = days.length;
-    const W = 1200, H = 260, PL = 62, PR = 16, PT = 18, PB = 44;
-    const iw = W - PL - PR, ih = H - PT - PB;
-    const vals = days.map(x => {
-        if (m.id === 'spend') return x.spend;
-        if (m.id === 'paid') return x.paid;
-        return (x.profit === null) ? null : x.profit;
-    });
-    const valid = vals.filter(v => v !== null && isFinite(v));
-    let vmax = Math.max.apply(null, valid.concat([0]));
-    let vmin = Math.min.apply(null, valid.concat([0]));
-    let yMin, yMax;
-    if (m.id === 'profit') {
-        // 利润比：仅在真出现负值时才让 Y 轴跨零，否则从 0 起（避免底部大片空白）
-        const hasNeg = vmin < 0;
-        yMax = vmax * 1.10 || 1;
-        yMin = hasNeg ? vmin * 1.10 : 0;
-    } else {
-        yMax = vmax * 1.08 || 1;
-        yMin = 0;
-    }
-    const vmaxY = yMax, vminY = yMin;
-    const yAt = v => PT + ih - ((v - vminY) / (vmaxY - vminY)) * ih;
-    const bw = Math.max(2, Math.min(28, iw / n * 0.68));
-    const step = iw / n;
-    const xAt = i => PL + step * i + step / 2;
-
-    let svg = '';
-    // 网格 + Y 轴
-    const ticks = 4;
-    for (let k = 0; k <= ticks; k++) {
-        const yv = vminY + (vmaxY - vminY) / ticks * k;
-        const y = yAt(yv);
-        const isZero = Math.abs(yv) < 1e-9;
-        svg += '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1)
-             + '" stroke="' + (isZero ? '#cbd5e1' : '#eef2f7') + '" stroke-width="1"'
-             + (isZero ? ' stroke-dasharray="4,3"' : '') + '/>';
-        let lbl;
-        if (m.id === 'profit') lbl = '×' + yv.toFixed(1);
-        else if (Math.abs(yv) >= 10000) lbl = (yv / 10000).toFixed(0) + '万';
-        else lbl = Math.round(yv).toLocaleString();
-        svg += '<text x="' + (PL - 7) + '" y="' + (y + 3.5).toFixed(1)
-             + '" text-anchor="end" font-size="9.5" fill="#9ca3af">' + lbl + '</text>';
-    }
-    // 柱形
-    days.forEach((x, i) => {
-        const v = vals[i];
-        if (v === null || !isFinite(v)) return;
-        const cx = xAt(i);
-        const y0 = yAt(Math.max(vminY, Math.min(0, vmaxY)));
-        const y1 = yAt(v);
-        const top = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0));
-        const neg = v < 0;
-        const fill = neg ? '#dc2626' : ('url(#' + m.grad + ')');
-        svg += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1)
-             + '" height="' + h.toFixed(1) + '" fill="' + fill + '" rx="1.5"'
-             + ' data-i="' + i + '" style="cursor:pointer"/>';
-    });
-    // X 轴标签
-    const skip = Math.max(1, Math.ceil(n / 16));
-    for (let i = 0; i < n; i += skip) {
-        const mmdd = days[i].d.slice(5).replace('-', '/');
-        svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 24)
-             + '" text-anchor="middle" font-size="9.5" fill="#9ca3af">' + mmdd + '</text>';
-    }
-    // 利润比 ×1 平衡线标注
-    if (m.id === 'profit' && vminY < 1 && vmaxY > 1) {
-        const y = yAt(1);
-        svg += '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1)
-             + '" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.75"/>';
-        svg += '<text x="' + (W - PR - 2) + '" y="' + (y - 4).toFixed(1)
-             + '" text-anchor="end" font-size="9.5" fill="#16a34a" font-weight="700">盈亏平衡 ×1</text>';
-    }
-    // 图例
-    svg += '<text x="' + PL + '" y="' + (PT - 5) + '" font-size="9.5" fill="#9ca3af">'
-         + m.name + '（' + m.unit + '）· 共 ' + n + ' 天</text>';
-    svg += '<defs>'
-         + '<linearGradient id="adg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8bd4"/><stop offset="1" stop-color="#1f4e79"/></linearGradient>'
-         + '<linearGradient id="adg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a4b"/><stop offset="1" stop-color="#b45309"/></linearGradient>'
-         + '<linearGradient id="adg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>'
-         + '</defs>';
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' + svg + '</svg>';
-
-    // 悬停提示
-    const tip = _adTip();
-    box.querySelectorAll('rect[data-i]').forEach(el => {
-        el.addEventListener('mousemove', ev => {
-            const i = parseInt(el.getAttribute('data-i'), 10);
-            const x = days[i];
-            let s = '<b>' + x.d + '</b><br>消耗 ¥' + Math.round(x.spend).toLocaleString();
-            s += '<br>实付 ¥' + Math.round(x.paid).toLocaleString();
-            s += '<br>GMV ¥' + Math.round(x.gmv).toLocaleString();
-            s += '<br>退货率 ' + (x.ret * 100).toFixed(1) + '%';
-            s += (x.margin === null) ? '<br>毛利率 —' : '<br>毛利率 ' + x.margin.toFixed(1) + '%';
-            s += (x.profit === null) ? '<br>利润比 —' : '<br>利润比 <b>×' + x.profit.toFixed(2) + '</b>';
-            tip.innerHTML = s;
-            tip.style.display = 'block';
-            const tw = tip.offsetWidth, th = tip.offsetHeight;
-            let lx = ev.clientX + 14, ly = ev.clientY + 14;
-            if (lx + tw > window.innerWidth - 8) lx = ev.clientX - tw - 14;
-            if (ly + th > window.innerHeight - 8) ly = ev.clientY - th - 14;
-            tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
-        });
-        el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-    });
-    _renderAdKpi(days);
-}
-
-function _adTip() {
-    let t = document.getElementById('adkTip');
-    if (!t) {
-        t = document.createElement('div');
-        t.id = 'adkTip'; t.className = 'adk-tip';
-        document.body.appendChild(t);
-    }
-    return t;
-}
-
-function _renderAdKpi(days) {
-    const el = document.getElementById('adkKpi');
-    if (!el) return;
-    const n = days.length;
-    const tSpend = days.reduce((s, x) => s + x.spend, 0);
-    const tGmv = days.reduce((s, x) => s + x.gmv, 0);
-    const tPaid = days.reduce((s, x) => s + x.paid, 0);
-    const prof = days.filter(x => x.profit !== null && x.spend > 0);
-    // 窗口加权利润比 = Σ(利润额) / Σ消耗
-    let wProf = null;
-    if (prof.length) {
-        const num = prof.reduce((s, x) => s + x.paid * ((x.margin - x.spend / x.paid * 100 - 12.7) / 100), 0);
-        wProf = num / tSpend;
-    }
-    const avgSpend = tSpend / n;
-    const fee = tPaid > 0 ? tSpend / tPaid * 100 : 0;
-    const roi = tSpend > 0 ? tGmv / tSpend : 0;
-    // 峰值日
-    let peak = days[0] || { d: '-', spend: 0 };
-    days.forEach(x => { if (x.spend > peak.spend) peak = x; });
-    // 有消耗天数
-    const activeDays = days.filter(x => x.spend > 0).length;
-    el.innerHTML =
-        '<span>窗口 <b>' + n + '</b> 天</span>'
-        + '<span>消耗合计 <b>¥' + Math.round(tSpend).toLocaleString() + '</b></span>'
-        + '<span>日均消耗 <b>¥' + Math.round(avgSpend).toLocaleString() + '</b></span>'
-        + '<span>实付合计 <b>¥' + Math.round(tPaid).toLocaleString() + '</b></span>'
-        + '<span>广告费费率 <b>' + fee.toFixed(1) + '%</b></span>'
-        + '<span>消耗产出比 <b>×' + roi.toFixed(2) + '</b></span>'
-        + '<span>窗口加权利润比 <b class="' + (wProf === null ? '' : (wProf >= 1 ? 'k-up' : 'k-down')) + '">'
-          + (wProf === null ? '—' : '×' + wProf.toFixed(2)) + '</b></span>'
-        + '<span>峰值日 <b>' + peak.d.slice(5).replace('-', '/') + ' · ¥' + Math.round(peak.spend).toLocaleString() + '</b></span>'
-        + '<span>有消耗 <b>' + activeDays + '/' + n + '</b> 天</span>';
+    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null, rs.prTot26, rs.prTot25);
 }
 
 function init() {

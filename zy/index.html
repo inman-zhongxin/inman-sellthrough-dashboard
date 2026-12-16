@@ -24,6 +24,25 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
 .struct-bar button{padding:4px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;background:#fff;cursor:pointer}
 .struct-bar button:hover{border-color:#2d6a9f;color:#2d6a9f}
 .struct-bar button.on{background:#2d6a9f;color:#fff;border-color:#2d6a9f}
+/* ── 付费消耗日趋势看板 ── */
+.adk-panel{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin:0 24px 14px}
+.adk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff}
+.adk-head h3{font-size:13px;margin:0;font-weight:600}
+.adk-head .win{font-weight:400;font-size:10px;opacity:.85;margin-left:6px}
+.adk-tabs{display:flex;gap:6px}
+.adk-tabs button{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border:1px solid rgba(255,255,255,.45);border-radius:12px;font-size:11px;background:transparent;color:#fff;cursor:pointer;transition:all .15s;opacity:.55}
+.adk-tabs button:hover{background:rgba(255,255,255,.18);opacity:.85}
+.adk-tabs button.on{background:#fff;color:#1a3a5c;border-color:#fff;font-weight:700;opacity:1}
+.adk-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.adk-tabs button:not(.on) .adk-dot{opacity:.45}
+.adk-body{padding:10px 8px 2px}
+.adk-kpi{display:flex;flex-wrap:wrap;gap:22px;padding:8px 14px 10px;border-top:1px dashed #e8edf3;font-size:11px;color:#555}
+.adk-kpi b{font-size:13px;color:#1f4e79;margin-left:2px}
+.adk-kpi .k-up{color:#C0392B;font-weight:700}
+.adk-kpi .k-down{color:#1E8449;font-weight:700}
+.adk-note{font-size:10px;color:#888;padding:6px 14px 8px;margin:0;border-top:1px dashed #e8edf3}
+.adk-tip{position:fixed;z-index:9999;background:rgba(23,42,64,.94);color:#fff;font-size:11px;line-height:1.55;padding:6px 9px;border-radius:5px;pointer-events:none;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.adk-tip b{color:#7fd4ff}
 .struct-panel{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
 .struct-panel h3{font-size:13px;padding:9px 14px;margin:0;background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff;font-weight:600}
 .struct-panel h3 .win{font-weight:400;font-size:10px;opacity:.85;margin-left:6px}
@@ -241,6 +260,21 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <button onclick="structQuick(0)">全期</button>
 <span style="color:#999">同比 = 25年同月日（25年数据覆盖6/1-12/31） · ⚠️ 秋促错位：25年秋促9/19-9/25、26年提前至9/14-9/21，9月按月对齐同比会失真，需拆分「日常 / 大促」两段看</span>
 </div>
+<!-- 付费消耗日趋势看板（放在类目销售结构上方） -->
+<div class="adk-panel">
+<div class="adk-head">
+<h3>💰 付费消耗日趋势<span class="win" id="adkWin">加载中…</span></h3>
+<div class="adk-tabs" id="adkTabs">
+<button id="adkT0" class="on" onclick="adkToggle(0)"><i class="adk-dot" style="background:#2d6a9f"></i>消耗金额</button>
+<button id="adkT1" class="on" onclick="adkToggle(1)"><i class="adk-dot" style="background:#c2410c"></i>实付ROI</button>
+<button id="adkT2" class="on" onclick="adkToggle(2)"><i class="adk-dot" style="background:#7c3aed"></i>利润比</button>
+</div>
+</div>
+<div class="adk-body"><div id="adkChart"><div style="text-align:center;color:#888;font-size:11px;padding:24px">加载中...</div></div></div>
+<div class="adk-kpi" id="adkKpi"></div>
+<p class="adk-note">口径：<b>消耗金额</b>=京准通当日付费推广消耗（左轴·柱形）· <b>实付ROI</b>=当日GMV×(1−退货率)÷当日消耗（右轴·折线，即每 1 元消耗带来的实收金额，与「实收ROI」列同公式）· <b>利润比</b>=(实付×(毛利率−广告费费率−12.7%))÷消耗（右轴·折线，×1 为盈亏平衡）· 退货率/毛利率按当日成交类目构成加权（理论最终退货率）· 点击右上按钮可单独关闭任一指标 · <span style="color:#B8860B;font-weight:600">⚠️ 日度指标受大促当天高消耗/低转化影响波动剧烈</span>，判断效率优先看下方「窗口加权」汇总 · 时间窗口跟随上方「时间窗口」选择器</p>
+</div>
+
 <div class="struct-wrap">
 <div class="struct-panel">
 <h3>📂 类目销售结构<span class="win" id="structWinCat">窗口 7/1-10/5 · 26年 vs 25年同期</span></h3>
@@ -767,6 +801,328 @@ function renderStruct() {
     const rs = build(a26s, a25s, seas, false, 's');
     fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot, rc.prTot26, rc.prTot25);
     fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null, rs.prTot26, rs.prTot25);
+    // 付费消耗看板跟随同一窗口
+    try { _adDays = _adCollect(from, to, AUX, PROF_FIXED_STRUCT); _renderAdChart(); }
+    catch(e) { console.error('adTrend', e); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// 付费消耗日趋势看板（单图双轴 · 消耗柱形 + 实付ROI/利润比折线 · 三者可独立开关）
+// 左轴：消耗金额（元）  右双轴：实付ROI / 利润比（倍，各自独立刻度）
+// ═══════════════════════════════════════════════════════════
+var AD_SERIES = [
+    { id: 'spend',  name: '消耗金额', unit: '元',  color: '#2d6a9f', type: 'bar',    axis: 'L' },
+    { id: 'roi',    name: '实付ROI',  unit: '倍',  color: '#c2410c', type: 'line',   axis: 'R' },
+    { id: 'profit', name: '利润比',   unit: '倍',  color: '#7c3aed', type: 'line',   axis: 'R' }
+];
+var adOn = [true, true, true];   // 三个指标的显隐开关
+var _adDays = [];
+
+function adkToggle(i) {
+    var onCount = adOn.filter(Boolean).length;
+    if (adOn[i] && onCount <= 1) return;   // 至少保留一个，避免全关成空图
+    adOn[i] = !adOn[i];
+    var b = document.getElementById('adkT' + i);
+    if (b) b.className = adOn[i] ? 'on' : '';
+    _renderAdChart();
+}
+
+// 日粒度取数：消耗 + 全店GMV + 逐类目GMV（用于加权毛利率/退货率）
+function _adCollect(from, to, AUX, FIX) {
+    const S = (typeof __ST !== 'undefined') ? __ST : null;
+    if (!S || !S.d26) return [];
+    const cats = S.cats || [];
+    const ac = (AUX.d26 && AUX.d26.c) ? AUX.d26.c : {};
+    const days = Object.keys(S.d26).sort().filter(d => d >= from && d <= to);
+    const out = [];
+    days.forEach(d => {
+        const row = S.d26[d];
+        if (!row || !row.c) return;
+        let gmv = 0, spend = 0;
+        let wMarg = 0, wRet = 0, wGmv = 0;
+        cats.forEach(n => {
+            const a = row.c[n];
+            if (!a) return;
+            const g = a[0] || 0;
+            gmv += g;
+            spend += (a[2] || 0);
+            const p = ac[n];
+            if (p && p.margin !== null && p.margin !== undefined && g > 0) {
+                wMarg += p.margin * g;
+                const r0 = (p.ret === null || p.ret === undefined) ? 0 : p.ret;
+                wRet += (r0 >= 1 ? 0.995 : r0) * g;
+                wGmv += g;
+            }
+        });
+        const margin = wGmv > 0 ? wMarg / wGmv : null;
+        const ret = wGmv > 0 ? wRet / wGmv : 0;
+        const paid = gmv * (1 - ret);              // 实付 = GMV × (1−退货率)
+        const roi = spend > 0 ? paid / spend : null;   // 实付ROI = 实付 ÷ 消耗
+        let profit = null;
+        if (margin !== null && spend > 0 && paid > 0) {
+            const netMargin = margin - (spend / paid * 100) - FIX * 100;
+            profit = paid * (netMargin / 100) / spend;
+        }
+        out.push({ d: d, gmv: gmv, spend: spend, paid: paid, roi: roi, profit: profit, margin: margin, ret: ret });
+    });
+    return out;
+}
+
+function _adVal(x, id) {
+    if (id === 'spend') return x.spend;
+    if (id === 'roi') return x.roi;
+    return x.profit;
+}
+
+function _adNice(vmax, ticks) {
+    if (!(vmax > 0)) return 1;
+    const raw = vmax / ticks;
+    const mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    const nrm = raw / mag;
+    const nice = nrm <= 1 ? 1 : (nrm <= 2 ? 2 : (nrm <= 2.5 ? 2.5 : (nrm <= 5 ? 5 : 10)));
+    return nice * mag;
+}
+
+function _renderAdChart() {
+    const box = document.getElementById('adkChart');
+    if (!box) return;
+    const days = _adDays;
+    const wEl = document.getElementById('adkWin');
+    if (wEl && days.length) {
+        wEl.textContent = '窗口 ' + days[0].d.slice(5).replace('-', '/') + '-' + days[days.length - 1].d.slice(5).replace('-', '/')
+                        + ' · ' + days.length + ' 天 · 26年';
+    }
+    if (!days.length) {
+        box.innerHTML = '<div style="text-align:center;color:#888;font-size:11px;padding:24px">该窗口无付费消耗数据</div>';
+        return;
+    }
+    const n = days.length;
+    const showL = adOn[0];
+    const showRoi = adOn[1], showProf = adOn[2];
+    const nRAxis = (showRoi ? 1 : 0) + (showProf ? 1 : 0);
+    const W = 1200, H = 310, PT = 28, PB = 48;
+    const PL = 66, PR = nRAxis === 2 ? 118 : (nRAxis === 1 ? 66 : 20);
+    const iw = W - PL - PR, ih = H - PT - PB;
+
+    const spendVals = days.map(x => x.spend).filter(v => isFinite(v));
+    let lMax = Math.max.apply(null, spendVals.concat([0]));
+    if (!(lMax > 0)) lMax = 1;
+    const lStep = _adNice(lMax, 4);
+    const lTop = lStep * 4;
+
+    function _range(sid) {
+        let mx = 0, mn = 0;
+        days.forEach(x => {
+            const v = _adVal(x, sid);
+            if (v === null || !isFinite(v)) return;
+            if (v > mx) mx = v;
+            if (v < mn) mn = v;
+        });
+        if (!(mx > 0)) mx = 1;
+        const bottom = mn < 0 ? mn * 1.12 : 0;
+        const stp = _adNice(mx - bottom, 4);
+        return { bottom: bottom, top: bottom + stp * 4, step: stp };
+    }
+    const rRoi = showRoi ? _range('roi') : null;
+    const rProf = showProf ? _range('profit') : null;
+    function yOf(sid, v) {
+        const r = (sid === 'roi') ? rRoi : rProf;
+        if (!r) return PT + ih;
+        return PT + ih - ((v - r.bottom) / (r.top - r.bottom)) * ih;
+    }
+    const lY = v => PT + ih - (v / lTop) * ih;
+    const bw = Math.max(2, Math.min(26, iw / n * 0.62));
+    const stepX = iw / n;
+    const xAt = i => PL + stepX * i + stepX / 2;
+
+    let svg = '';
+    for (let k = 0; k <= 4; k++) {
+        const y = PT + ih - (ih / 4) * k;
+        const isBase = (k === 0);
+        svg += '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1)
+             + '" stroke="' + (isBase ? '#cbd5e1' : '#eef2f7') + '" stroke-width="1"/>';
+        if (showL) {
+            const lv = lTop / 4 * k;
+            const lbl = lv >= 10000 ? (lv / 10000).toFixed(lv % 10000 === 0 ? 0 : 1) + '万'
+                                    : Math.round(lv).toLocaleString();
+            svg += '<text x="' + (PL - 8) + '" y="' + (y + 3.5).toFixed(1)
+                 + '" text-anchor="end" font-size="9.5" fill="#2d6a9f">' + lbl + '</text>';
+        }
+        if (rProf) {
+            const v = rProf.bottom + (rProf.top - rProf.bottom) / 4 * k;
+            svg += '<text x="' + (W - PR + 7) + '" y="' + (y + 3.5).toFixed(1)
+                 + '" text-anchor="start" font-size="9" fill="#7c3aed">×' + v.toFixed(1) + '</text>';
+        }
+        if (rRoi) {
+            const v = rRoi.bottom + (rRoi.top - rRoi.bottom) / 4 * k;
+            const xo = (nRAxis === 2) ? (W - PR + 62) : (W - PR + 7);
+            svg += '<text x="' + xo + '" y="' + (y + 3.5).toFixed(1)
+                 + '" text-anchor="start" font-size="9" fill="#c2410c">×' + v.toFixed(1) + '</text>';
+        }
+    }
+    if (showL) svg += '<text x="' + (PL - 8) + '" y="' + (PT - 11) + '" text-anchor="end" font-size="9.5" fill="#2d6a9f" font-weight="700">消耗(元)</text>';
+    if (rProf) svg += '<text x="' + (W - PR + 7) + '" y="' + (PT - 11) + '" text-anchor="start" font-size="9.5" fill="#7c3aed" font-weight="700">利润比</text>';
+    if (rRoi) {
+        const xo = (nRAxis === 2) ? (W - PR + 62) : (W - PR + 7);
+        svg += '<text x="' + xo + '" y="' + (PT - 11) + '" text-anchor="start" font-size="9.5" fill="#c2410c" font-weight="700">实付ROI</text>';
+    }
+
+    if (showL) {
+        days.forEach((x, i) => {
+            const v = x.spend;
+            if (!isFinite(v) || v <= 0) return;
+            const cx = xAt(i), yTop = lY(v), h = Math.max(1, PT + ih - yTop);
+            svg += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + yTop.toFixed(1) + '" width="' + bw.toFixed(1)
+                 + '" height="' + h.toFixed(1) + '" fill="url(#adgSpend)" rx="1.5"/>';
+        });
+    }
+
+    function drawLine(sid, color) {
+        const pts = [];
+        days.forEach((x, i) => {
+            const v = _adVal(x, sid);
+            if (v === null || !isFinite(v)) { pts.push(null); return; }
+            pts.push([xAt(i), yOf(sid, v), v]);
+        });
+        let seg = [];
+        const segs = [];
+        pts.forEach(p => {
+            if (p === null) { if (seg.length) { segs.push(seg); seg = []; } }
+            else seg.push(p);
+        });
+        if (seg.length) segs.push(seg);
+        segs.forEach(sg => {
+            if (sg.length === 1) {
+                svg += '<circle cx="' + sg[0][0].toFixed(1) + '" cy="' + sg[0][1].toFixed(1) + '" r="2" fill="' + color + '"/>';
+                return;
+            }
+            const dpath = sg.map((p, k) => (k === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+            svg += '<path d="' + dpath + '" fill="none" stroke="' + color + '" stroke-width="1.9"'
+                 + ' stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>';
+        });
+        if (n <= 70) {
+            pts.forEach(p => {
+                if (p === null) return;
+                svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.9" fill="#fff" stroke="' + color + '" stroke-width="1.4"/>';
+            });
+        }
+    }
+    if (showRoi) drawLine('roi', '#c2410c');
+    if (showProf) drawLine('profit', '#7c3aed');
+
+    if (rProf && rProf.bottom < 1 && rProf.top > 1) {
+        const y = yOf('profit', 1);
+        svg += '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1)
+             + '" stroke="#16a34a" stroke-width="1.1" stroke-dasharray="2,3" opacity="0.85"/>';
+        svg += '<text x="' + (PL + 4) + '" y="' + (y - 3).toFixed(1)
+             + '" text-anchor="start" font-size="9" fill="#16a34a" font-weight="700">利润比 ×1 盈亏平衡</text>';
+    }
+
+    const skip = Math.max(1, Math.ceil(n / 18));
+    for (let i = 0; i < n; i += skip) {
+        svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 27)
+             + '" text-anchor="middle" font-size="9.5" fill="#9ca3af">'
+             + days[i].d.slice(5).replace('-', '/') + '</text>';
+    }
+
+    let lx = PL, ly = H - 9;
+    svg += '<text x="' + lx + '" y="' + ly + '" font-size="9.5" fill="#9ca3af">共 ' + n + ' 天 ·</text>';
+    lx += 58;
+    AD_SERIES.forEach((s, i) => {
+        if (!adOn[i]) return;
+        if (s.type === 'bar') {
+            svg += '<rect x="' + lx + '" y="' + (ly - 7) + '" width="9" height="8" fill="' + s.color + '" rx="1"/>';
+        } else {
+            svg += '<line x1="' + lx + '" y1="' + (ly - 3) + '" x2="' + (lx + 12) + '" y2="' + (ly - 3) + '" stroke="' + s.color + '" stroke-width="2"/>';
+            svg += '<circle cx="' + (lx + 6) + '" cy="' + (ly - 3) + '" r="2" fill="#fff" stroke="' + s.color + '" stroke-width="1.4"/>';
+        }
+        svg += '<text x="' + (lx + 15) + '" y="' + ly + '" font-size="9.5" fill="#6b7280">' + s.name + '</text>';
+        lx += 15 + s.name.length * 10 + 16;
+    });
+
+    svg += '<defs><linearGradient id="adgSpend" x1="0" y1="0" x2="0" y2="1">'
+         + '<stop offset="0" stop-color="#3d8bd4"/><stop offset="1" stop-color="#1f4e79"/></linearGradient></defs>';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' + svg + '</svg>';
+
+    const tip = _adTip();
+    const hits = days.map((x, i) => {
+        return '<rect x="' + (xAt(i) - stepX / 2).toFixed(1) + '" y="' + PT + '" width="' + stepX.toFixed(1)
+             + '" height="' + ih + '" fill="transparent" data-h="' + i + '" style="cursor:crosshair"/>';
+    }).join('');
+    const svgEl = box.querySelector('svg');
+    if (svgEl) {
+        const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        overlay.setAttribute('id', 'adkHover');
+        overlay.innerHTML = hits;
+        svgEl.appendChild(overlay);
+    }
+    const hv = box.querySelectorAll('rect[data-h]');
+    hv.forEach(el => {
+        el.addEventListener('mousemove', ev => {
+            const i = parseInt(el.getAttribute('data-h'), 10);
+            const x = days[i];
+            let s = '<b>' + x.d + '</b><br>';
+            if (adOn[0]) s += '<span style="color:#7fd4ff">消耗金额</span> ¥' + Math.round(x.spend).toLocaleString() + '<br>';
+            if (adOn[1]) s += '<span style="color:#f08a4b">实付ROI</span> ' + (x.roi === null ? '—' : '×' + x.roi.toFixed(2)) + '<br>';
+            if (adOn[2]) s += '<span style="color:#a78bfa">利润比</span> ' + (x.profit === null ? '—' : '×' + x.profit.toFixed(2)) + '<br>';
+            s += '<span style="color:#9ca3af">GMV ¥' + Math.round(x.gmv).toLocaleString()
+               + ' · 实付 ¥' + Math.round(x.paid).toLocaleString() + '</span><br>'
+               + '<span style="color:#9ca3af">退货率 ' + (x.ret * 100).toFixed(1) + '%'
+               + (x.margin === null ? '' : ' · 毛利率 ' + x.margin.toFixed(1) + '%') + '</span>';
+            tip.innerHTML = s;
+            tip.style.display = 'block';
+            const tw = tip.offsetWidth, th = tip.offsetHeight;
+            let lxp = ev.clientX + 14, lyp = ev.clientY + 14;
+            if (lxp + tw > window.innerWidth - 8) lxp = ev.clientX - tw - 14;
+            if (lyp + th > window.innerHeight - 8) lyp = ev.clientY - th - 14;
+            tip.style.left = lxp + 'px'; tip.style.top = lyp + 'px';
+        });
+        el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+    _renderAdKpi(days);
+}
+
+function _adTip() {
+    let t = document.getElementById('adkTip');
+    if (!t) {
+        t = document.createElement('div');
+        t.id = 'adkTip'; t.className = 'adk-tip';
+        document.body.appendChild(t);
+    }
+    return t;
+}
+
+function _renderAdKpi(days) {
+    const el = document.getElementById('adkKpi');
+    if (!el) return;
+    const n = days.length;
+    const tSpend = days.reduce((s, x) => s + x.spend, 0);
+    const tGmv = days.reduce((s, x) => s + x.gmv, 0);
+    const tPaid = days.reduce((s, x) => s + x.paid, 0);
+    const wRoi = tSpend > 0 ? tPaid / tSpend : null;      // 窗口加权实付ROI
+    const prof = days.filter(x => x.profit !== null && x.spend > 0);
+    let wProf = null;
+    if (prof.length) {
+        const num = prof.reduce((s, x) => s + x.paid * ((x.margin - x.spend / x.paid * 100 - 12.7) / 100), 0);
+        wProf = tSpend > 0 ? num / tSpend : null;
+    }
+    const avgSpend = tSpend / n;
+    const fee = tPaid > 0 ? tSpend / tPaid * 100 : 0;
+    let peak = days[0] || { d: '-', spend: 0 };
+    days.forEach(x => { if (x.spend > peak.spend) peak = x; });
+    const activeDays = days.filter(x => x.spend > 0).length;
+    el.innerHTML =
+        '<span>窗口 <b>' + n + '</b> 天</span>'
+        + '<span>消耗合计 <b style="color:#1f4e79">¥' + Math.round(tSpend).toLocaleString() + '</b></span>'
+        + '<span>日均消耗 <b style="color:#1f4e79">¥' + Math.round(avgSpend).toLocaleString() + '</b></span>'
+        + '<span>实付合计 <b style="color:#b45309">¥' + Math.round(tPaid).toLocaleString() + '</b></span>'
+        + '<span>广告费费率 <b>' + fee.toFixed(1) + '%</b></span>'
+        + '<span>窗口加权实付ROI <b class="' + (wRoi === null ? '' : (wRoi >= 1 ? 'k-up' : 'k-down')) + '" style="color:#c2410c">'
+          + (wRoi === null ? '—' : '×' + wRoi.toFixed(2)) + '</b></span>'
+        + '<span>窗口加权利润比 <b class="' + (wProf === null ? '' : (wProf >= 1 ? 'k-up' : 'k-down')) + '" style="color:#7c3aed">'
+          + (wProf === null ? '—' : '×' + wProf.toFixed(2)) + '</b></span>'
+        + '<span>峰值日 <b>' + peak.d.slice(5).replace('-', '/') + ' · ¥' + Math.round(peak.spend).toLocaleString() + '</b></span>'
+        + '<span>有消耗 <b>' + activeDays + '/' + n + '</b> 天</span>';
 }
 
 function init() {

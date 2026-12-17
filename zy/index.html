@@ -132,6 +132,15 @@ tr:hover{background:#f8fafd}
 .fulfill-est{font-weight:400;color:#9AA8A4;font-style:italic;cursor:help}
 .fulfill-est sup{font-size:9px;color:#C0873A;font-style:normal;font-weight:700;margin-left:1px}
 .fulfill-na{color:#C2CCCA;font-size:12px;cursor:help}
+/* 流量情况 / 费比判断（窗口内排名派生） */
+.flow-cell,.feej-cell{text-align:center;white-space:nowrap}
+.flow{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:500;cursor:help}
+.flow-hi{background:#fdeaea;color:#c0392b}      /* 过多：红（流量浪费/投放低效，需收） */
+.flow-lo{background:#e8f5ee;color:#1e7e4f}      /* 过少：绿（转化好流量不足，可加） */
+.flow-warn{background:#fef6e0;color:#a9761c}    /* 有访客无成交/无消耗：黄（转化问题/不参与） */
+.flow-low2{background:#fdf0e3;color:#b8661a}    /* 投放不足：橙（错失机会，非利好） */
+.flow-mid{background:#eef2f1;color:#6b7b78}     /* 正常 */
+.flow-na{color:#C2CCCA;font-size:12px;cursor:help}
 
 /* 盈利水平（毛利率 − 广告费费率 · 随日期窗口联动） */
 .profit-cell{text-align:right;padding-right:8px}
@@ -527,6 +536,8 @@ const COLS = [
     {id:'uv_val', label:'UV价值', type:'metric', prev:'prev_uv_val', fmt:'money', vis:true},
     {id:'ret_rate', label:'退货率', type:'ret', vis:true, width:'86px'},
     {id:'fulfill_rate', label:'履约率', type:'fulfill', vis:true, width:'86px'},
+    {id:'flow_judge', label:'流量情况', type:'flow', vis:true, width:'104px'},
+    {id:'fee_judge', label:'费比判断', type:'feejudge', vis:true, width:'100px'},
     {id:'profit', label:'利润率', type:'profit', vis:true, width:'92px'},
     {id:'profit_ratio', label:'利润比', type:'profit_ratio', vis:true, width:'92px', paid:true},
     {id:'stock', label:'库存', type:'stock', vis:true, width:'92px'},
@@ -1240,6 +1251,8 @@ function applyDateRange() {
     }
     
     currentData = Object.values(aggBySpu);
+    // 流量情况 / 费比判断：窗口内排名派生，随窗口自动重算
+    try { window.__JUDGE = computeWindowJudges(currentData); } catch(e) { console.error('judge err', e); }
     
     // 主推梯队挂载（按款号匹配 __TIER；未命中保持默认 ''/0）
     if (typeof __TIER !== 'undefined') {
@@ -1640,6 +1653,105 @@ function stockAbsentOf(item) {
     return __STOCKABSENT.indexOf(item) >= 0;
 }
 
+// ═══════ 流量情况 / 费比判断（窗口内排名派生指标） ═══════
+// 口径与天猫旗舰店测款看板一致：
+//   流量情况 = 剔退GMV排名 − 商品访客排名
+//              >= +5 → 流量过多（GMV排名比访客排名靠后，说明流量没跟上）
+//              <= -5 → 流量过少（GMV排名比访客排名靠前，说明转化好但流量不够）
+//   费比判断 = 单品费比 vs 本店合计费比 ± 5pt
+//              低于 基准−5pt → 消耗过少；高于 基准+5pt → 消耗过多
+// ⚠️ 两个排名都在「当前窗口内有数据的款」池内计算（与 BI 同池），
+//    并列值取平均名次（1 = 最大），随上方时间窗口自动重算。
+var MIN_UV_JUDGE = 10; // 零成交判「有访客无成交」的最小访客门槛（低于此标「样本不足」）
+var FLOW_GAP = 5;    // 流量名次差阈值（名）
+var FEE_GAP  = 5;    // 费比差异阈值（百分点）
+try { if (typeof window !== 'undefined') { window.FLOW_GAP = FLOW_GAP; window.FEE_GAP = FEE_GAP; } } catch(e) {}
+
+function computeWindowJudges(rows) {
+    // rows: currentData 数组，需含 uv / gmv / ret_eff / ad_spend
+    // 1) 池：窗口内 uv>0 或 净GMV>0 的款
+    let pool = rows.filter(r => (r.uv || 0) > 0 || (r.gmv || 0) > 0);
+    if (!pool.length) return { base: null, n: 0 };
+
+    // 2) 净GMV（剔退）：gmv × (1−退货率)
+    pool.forEach(r => {
+        let rr = (r.ret_eff === null || r.ret_eff === undefined) ? (r.ret_rate || 0) : r.ret_eff;
+        if (rr >= 1) rr = 0.995;
+        r._net = (r.gmv || 0) * (1 - rr);
+    });
+
+    // 3) 平均名次（降序，1 = 最大；并列取平均）
+    function avgRank(key) {
+        let v = pool.slice().sort((a, b) => (b[key] || 0) - (a[key] || 0));
+        let out = {}, i = 0, n = v.length;
+        while (i < n) {
+            let j = i;
+            while (j + 1 < n && Math.abs((v[j + 1][key] || 0) - (v[i][key] || 0)) < 1e-9) j++;
+            let rk = (i + 1 + j + 1) / 2;
+            for (let t = i; t <= j; t++) out[v[t].spu] = rk;
+            i = j + 1;
+        }
+        return out;
+    }
+    let rkNet = avgRank('_net');
+    let rkUv  = avgRank('uv');
+
+    // 4) 费比基准 = 窗口内「消耗>0 且 净GMV>0」款的 合计消耗 ÷ 合计净GMV
+    let sSp = 0, sNet = 0;
+    pool.forEach(r => {
+        if ((r.ad_spend || 0) > 0 && r._net > 0) { sSp += r.ad_spend; sNet += r._net; }
+    });
+    let base = sNet > 0 ? (sSp / sNet * 100) : null;   // 单位：%
+
+    // 5) 逐款判定
+    pool.forEach(r => {
+        let rn = rkNet[r.spu], ru = rkUv[r.spu];
+        r.rank_net = Math.round(rn * 10) / 10;
+        r.rank_uv  = Math.round(ru * 10) / 10;
+        let d = rn - ru;
+        r.flow_diff = Math.round(d * 10) / 10;
+
+        // 零成交且零访客 → 不参与
+        if (r._net <= 0 && (r.uv || 0) <= 0) {
+            r.flow_judge = '无数据';
+        } else if (r._net <= 0) {
+            // 有访客但零成交：不是「流量过多」，是转化问题，单列
+            // ⚠️ 访客太少时零成交没有统计意义（UV=1 也零成交属噪声），标「样本不足」
+            r.flow_judge = ((r.uv || 0) >= MIN_UV_JUDGE) ? '有访客无成交' : '样本不足';
+        } else if (d >= FLOW_GAP) {
+            r.flow_judge = '流量过多';
+        } else if (d <= -FLOW_GAP) {
+            r.flow_judge = '流量过少';
+        } else {
+            r.flow_judge = '正常';
+        }
+
+        // 费比判断：需 消耗>0 且 净GMV>0
+        r.fee_pct = (r._net > 0 && (r.ad_spend || 0) > 0) ? (r.ad_spend / r._net * 100) : null;
+        if (r._net <= 0) {
+            r.fee_judge = '—';
+        } else if ((r.ad_spend || 0) <= 0) {
+            r.fee_judge = '无消耗';
+        } else if (base === null) {
+            r.fee_judge = '—';
+        } else if (r.fee_pct < base - FEE_GAP) {
+            r.fee_judge = '消耗过少';
+        } else if (r.fee_pct > base + FEE_GAP) {
+            r.fee_judge = '消耗过多';
+        } else {
+            r.fee_judge = '正常';
+        }
+    });
+
+    // 池外款（窗口内完全无数据）置空
+    rows.forEach(r => {
+        if (r.flow_judge === undefined) { r.flow_judge = '—'; r.fee_judge = '—'; }
+    });
+
+    return { base, n: pool.length };
+}
+
+
 function renderCell(r, col) {
     let paidClass = col.paid ? ' class="col-paid"' : '';
     switch(col.type) {
@@ -1687,6 +1799,44 @@ function renderCell(r, col) {
             if (capped) tip += '\n⚠ 源表封顶：退货率算得 >=100% 时统一记 100%，该批款销售件数中位仅 2 件（极小样本），不代表真实退货水平';
             tip += '\n来源：全平台商品日报 2026-09-22~10-22「理论退货率」，按款号匹配。\n商品级静态属性，不随上方日期窗口变化。';
             return '<td class="ret-cell"><span class="ret ' + cls + '" title="' + tip.replace(/"/g,'&quot;') + '">' + (v*100).toFixed(1) + '%</span></td>';
+        }
+        case 'flow': {
+            // 流量情况 = 剔退GMV排名 − 商品访客排名（窗口内同池排名）
+            let j = r.flow_judge || '—';
+            if (j === '—') return '<td class="flow-cell"><span class="flow-na">—</span></td>';
+            if (j === '样本不足') return '<td class="flow-cell"><span class="flow-na" title="窗口内访客仅 ' + (r.uv||0) + ' 人，零成交无统计意义（门槛 ' + MIN_UV_JUDGE + ' 访客）">样本不足</span></td>';
+            let cls = (j === '流量过多') ? 'flow-hi' : ((j === '流量过少') ? 'flow-lo' : ((j === '有访客无成交') ? 'flow-warn' : 'flow-mid'));
+            let tip = '流量情况：' + j;
+            if (r.rank_net !== undefined) {
+                tip += '\n剔退GMV排名 ' + r.rank_net + '（窗口内）';
+                tip += '\n商品访客排名 ' + r.rank_uv + '（窗口内）';
+                tip += '\n名次差 ' + (r.flow_diff > 0 ? '+' : '') + r.flow_diff + '（阈值 ±' + FLOW_GAP + ' 名）';
+            }
+            if (j === '流量过多') tip += '\n→ GMV排名比访客排名靠后，流量进来没转化为成交';
+            else if (j === '流量过少') tip += '\n→ GMV排名比访客排名靠前，转化好但流量不够，可加投';
+            else if (j === '有访客无成交') tip += '\n→ 有访客但剔退GMV=0，问题在转化不在流量，需查价格/主图/详情';
+            tip += '\n排名在「当前窗口内有数据的款」池内计算，并列取平均名次。';
+            return '<td class="flow-cell"><span class="flow ' + cls + '" title="' + tip.replace(/"/g,'&quot;') + '">' + j + '</span></td>';
+        }
+        case 'feejudge': {
+            let j = r.fee_judge || '—';
+            if (j === '—') return '<td class="feej-cell"><span class="flow-na">—</span></td>';
+            // 消耗过多=红（效率低需收）；消耗过少=橙（投放不足错失机会，非利好）；无消耗=黄（不参与）
+            let cls = (j === '消耗过多') ? 'flow-hi' : ((j === '消耗过少') ? 'flow-low2' : ((j === '无消耗') ? 'flow-warn' : 'flow-mid'));
+            let tip = '费比判断：' + j;
+            if (r.fee_pct !== null && r.fee_pct !== undefined) {
+                tip += '\n单品费比 ' + r.fee_pct.toFixed(2) + '% = 消耗 ÷ 剔退GMV';
+            }
+            let _jb = (window.__JUDGE && window.__JUDGE.base !== null) ? window.__JUDGE.base : null;
+            if (_jb !== null) {
+                tip += '\n本店合计费比（基准）' + _jb.toFixed(2) + '%';
+                tip += '\n正常区间 ' + (_jb - FEE_GAP).toFixed(2) + '% ~ ' + (_jb + FEE_GAP).toFixed(2) + '%（基准 ±' + FEE_GAP + 'pt）';
+            }
+            if (j === '消耗过多') tip += '\n→ 费比高于基准+' + FEE_GAP + 'pt，投放效率偏低，建议收';
+            else if (j === '消耗过少') tip += '\n→ 费比低于基准−' + FEE_GAP + 'pt，投放不足，有余量可加';
+            else if (j === '无消耗') tip += '\n→ 该款窗口内无付费消耗，不参与费比判断';
+            tip += '\n基准随上方时间窗口自动重算。';
+            return '<td class="feej-cell"><span class="flow ' + cls + '" title="' + tip.replace(/"/g,'&quot;') + '">' + j + '</span></td>';
         }
         case 'fulfill': {
             // 履约率＝天猫旗舰店测款看板「履约率」商品级属性，按款号匹配

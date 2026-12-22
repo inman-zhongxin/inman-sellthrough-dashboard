@@ -186,8 +186,14 @@ function doPut(content, token, retried) {
   fetch(api + '?ref=' + BRANCH + '&_=' + Date.now(), { headers: H, cache: 'no-store' })
   .then(function (g) {
     if (g.status === 401 || g.status === 403) {
-      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-      tip('Token 无效或无写权限，已清除，请重新填写', 'err', 4200);
+      /* 注意：不要 removeItem。
+         401 可能是 token 真的过期/填错，也可能只是瞬间的认证抖动；
+         403 也可能是 API 限流或权限不足（Token 其实有效）。
+         直接清除会让用户每次改档都被弹窗打断，且弹窗里看不出原因。
+         这里保留 token，明确提示「状态码 + 可能原因 + 重填入口」。 */
+      tip(g.status === 401
+        ? '⚠️ Token 被拒绝（401）：可能已过期、填错或复制时多带了空格／引号。请点 ⚙ 同步设置 重填一次。'
+        : '⚠️ 权限不足或被限流（403）：请确认 Token 勾选了 repo 权限；若是限流，等几分钟再试。', 'err', 6000);
       return null;
     }
     if (!g.ok) { tip('读取线上文件失败（' + g.status + '）', 'err', 3600); return null; }
@@ -254,11 +260,56 @@ function askToken(cb) {
   m.querySelector('#teTkNo').onclick = function () { m.remove(); };
   m.querySelector('#teTkOk').onclick = function () {
     var v = (inp.value || '').trim();
+    /* 清掉复制时可能带进来的空格、引号、换行、BOM */
+    v = v.replace(/^[\s"'\uFEFF]+|[\s"'\uFEFF]+$/g, '');
     if (!v) { inp.focus(); return; }
-    try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
-    m.remove();
-    tip('Token 已保存', 'ok', 1500);
-    if (cb) setTimeout(cb, 120);
+
+    /* 先做本地格式检查，明显不对的当场拦住，不让用户白试 */
+    if (!/^(ghp_|github_pat_|gho_|ghu_|ghs_|ghr_)/.test(v)) {
+      tip('⚠️ 这不是 GitHub Token 的样子（应以 ghp_ / github_pat_ 开头），请检查是否粘错了内容。', 'err', 5200);
+      inp.focus();
+      return;
+    }
+
+    /* 真正存进 localStorage 并回读确认。存不进去就明确报错，
+       不再"吞掉异常却提示已保存"——那会让用户以为成功了，实际每次都要重填。 */
+    var stored = false;
+    try { localStorage.setItem(TOKEN_KEY, v); stored = localStorage.getItem(TOKEN_KEY) === v; }
+    catch (e) { stored = false; }
+    if (!stored) {
+      tip('⚠️ 浏览器不允许保存（localStorage 被禁用或已满），Token 未存住。请换浏览器 / 关掉无痕模式后重试。', 'err', 5200);
+      return;
+    }
+
+    /* 用 /user 验一次：带 token 才 200，坏 token 是 401（不带 token 是 200，不能用来判断） */
+    var btn = m.querySelector('#teTkOk');
+    btn.disabled = true; btn.textContent = '验证中…';
+    fetch('https://api.github.com/user?_=' + Date.now(), {
+      headers: { 'Authorization': 'token ' + v, 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
+    }).then(function (r) {
+      btn.disabled = false; btn.textContent = '保存并使用';
+      if (r.status === 401) {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        tip('⚠️ 这个 Token 无效（GitHub 返回 401）：未过期？拼写对不对？请重新复制整个 Token 再试。', 'err', 6000);
+        inp.focus();
+        return;
+      }
+      if (r.status === 403) {
+        tip('⚠️ 这个 Token 被拒绝（403）：缺少权限或被限流，请确认勾选了 repo 权限。', 'err', 5200);
+        return;
+      }
+      if (!r.ok) {
+        tip('⚠️ 验证失败（' + r.status + '）：可能网络不好，Token 已保存，稍后可再试。', 'err', 4200);
+      }
+      m.remove();
+      tip('Token 已保存', 'ok', 1500);
+      if (cb) setTimeout(cb, 120);
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = '保存并使用';
+      m.remove();
+      tip('⚠️ 无法联网验证（' + (e && e.message ? e.message : e) + '）：Token 已保存，但请稍后重试保存。', 'err', 4200);
+      if (cb) setTimeout(cb, 120);
+    });
   };
   inp.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') m.querySelector('#teTkOk').click();

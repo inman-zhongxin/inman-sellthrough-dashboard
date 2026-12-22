@@ -231,12 +231,16 @@ function askToken(cb) {
   m.innerHTML =
     '<div class="te-tk-box">' +
       '<h4>配置 GitHub Token（只需一次）</h4>' +
-      '<p>页面上改的梯队要写回线上，需要一个对该仓库有 <b>Contents 读写</b> 权限的细粒度 Token。' +
-      'Token 只保存在本机浏览器，不会发给任何第三方。<br>' +
-      '生成路径：GitHub → Settings → Developer settings → Fine-grained tokens → ' +
-      'Repository access 选 <code>inman-sellthrough-dashboard</code>，' +
-      'Permissions → Contents 设为 <b>Read and write</b>。</p>' +
-      '<input id="teTkInput" type="password" autocomplete="off" placeholder="github_pat_... 或 ghp_..." value="' + cur.replace(/"/g, '&quot;') + '" />' +
+      '<p>页面上改的梯队要写回线上，需要一个对仓库 <code>inman-sellthrough-dashboard</code> 有写权限的 Token。' +
+      'Token 只保存在本机浏览器，不会发给任何第三方。</p>' +
+      '<p><b>推荐用经典 Token（<code>ghp_</code> 开头）</b>：生成路径 GitHub → Settings → Developer settings → ' +
+      'Personal access tokens → Tokens (classic) → Generate new token (classic)，' +
+      '勾选 <b>repo</b> 权限即可。<b>它没有有效期</b>，配一次长期可用。<br>' +
+      '注意：<code>repo</code> 是账号级权限，能读写该账号下所有仓库，不只这个看板。</p>' +
+      '<p style="color:#8a6d00">⚠️ 不建议用 Fine-grained token（<code>github_pat_</code> 开头）：它最长 90 天就自动过期，' +
+      '过期后页面保存会静默失败，需要重新生成。</p>' +
+      '<p style="color:#7b8794">两个看板（POP / ZY）共用本 Token，配一次两边都能写。</p>' +
+      '<input id="teTkInput" type="password" autocomplete="off" placeholder="ghp_... 或 github_pat_..." value="' + cur.replace(/"/g, '&quot;') + '" />' +
       '<div class="te-tk-btns">' +
         '<button class="no" id="teTkNo">取消</button>' +
         '<button class="ok" id="teTkOk">保存并使用</button>' +

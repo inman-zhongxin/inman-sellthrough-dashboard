@@ -192,8 +192,18 @@ function doPut(content, token, retried) {
          直接清除会让用户每次改档都被弹窗打断，且弹窗里看不出原因。
          这里保留 token，明确提示「状态码 + 可能原因 + 重填入口」。 */
       tip(g.status === 401
-        ? '⚠️ Token 被拒绝（401）：可能已过期、填错或复制时多带了空格／引号。请点 ⚙ 同步设置 重填一次。'
+        ? '⚠️ Token 被拒绝（401）：可能已过期、填错或复制时多带了空格／引号。马上重填一次。'
         : '⚠️ 权限不足或被限流（403）：请确认 Token 勾选了 repo 权限；若是限流，等几分钟再试。', 'err', 6000);
+      if (g.status === 401) {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        setTimeout(function () {
+          askToken(function () {
+            var nt = '';
+            try { nt = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+            if (nt) doPut(content, nt, false);
+          });
+        }, 420);
+      }
       return null;
     }
     if (!g.ok) { tip('读取线上文件失败（' + g.status + '）', 'err', 3600); return null; }
@@ -290,7 +300,7 @@ function askToken(cb) {
       btn.disabled = false; btn.textContent = '保存并使用';
       if (r.status === 401) {
         try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-        tip('⚠️ 这个 Token 无效（GitHub 返回 401）：未过期？拼写对不对？请重新复制整个 Token 再试。', 'err', 6000);
+        tip('⚠️ 这个 Token 无效（GitHub 返回 401）：可能已过期、拼写不对，或复制时漏了字符。请重新复制整个 Token 再试。', 'err', 6000);
         inp.focus();
         return;
       }

@@ -238,6 +238,23 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 .tu-foot{padding:5px 14px 7px;font-size:10px;color:#9aa5b1;border-top:1px dashed #d4e6d4;display:flex;flex-wrap:wrap;gap:4px 10px}
 .tuc{background:#eef4fb;color:#1f4e79;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:600;white-space:nowrap}
 
+
+/* ══ 顶部经营概览 KPI 卡（与结构表同窗口同源数据）══ */
+.tk-bar{display:flex;gap:8px;padding:0 24px 8px;flex-wrap:wrap;align-items:center;font-size:11px;color:#555}
+.tk-bar .tk-lb{font-weight:600}
+.tk-bar button{padding:4px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;background:#fff;cursor:pointer}
+.tk-bar button:hover{border-color:#2d6a9f;color:#2d6a9f}
+.tk-bar button.on{background:#2d6a9f;color:#fff;border-color:#2d6a9f}
+.tk-bar .tk-win{color:#8892a4;margin-left:4px}
+.tk-grid{display:flex;gap:10px;padding:0 24px 12px;flex-wrap:wrap}
+.tk-card{flex:1 1 150px;min-width:150px;background:#fff;border-radius:8px;padding:10px 14px 11px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:3px solid #2d6a9f}
+.tk-card .tk-t{font-size:11px;color:#8892a4}
+.tk-card .tk-v{font-size:22px;font-weight:800;color:#111827;line-height:1.25;margin:1px 0}
+.tk-card .tk-v .tk-u{font-size:11px;font-weight:400;color:#9aa3b2;margin-left:2px}
+.tk-card .tk-s{font-size:10px;color:#9aa3b2;line-height:1.5}
+.tk-card .tk-y{font-size:10px;color:#6b7280;margin-top:3px}
+.tk-card .tk-y .chg-up,.tk-card .tk-y .chg-down,.tk-card .tk-y .chg-flat,.tk-card .tk-y .chg-new{font-weight:600}
+.tk-card .tk-na{color:#c2ccca}
 </style>
 </head>
 <body>
@@ -255,6 +272,18 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <div class="card"><div class="num" style="color:#ef4444" id="statRed">-</div><div class="lbl">🔴 红灯</div></div>
 </div>
 
+
+<!-- ══ 经营概览 KPI 卡（随「时间窗口」控件联动 · 同源 __ST.d26/d25 + __STAUX）══ -->
+<div class="tk-bar">
+<span class="tk-lb">📊 经营概览</span>
+<button onclick="tkQuick(7)">近7天</button>
+<button onclick="tkQuick(14)">近14天</button>
+<button onclick="tkQuick(30)">近30天</button>
+<button onclick="tkQuick('month')">本月</button>
+<button onclick="tkQuick(0)">全期</button>
+<span class="tk-win" id="tkWin"></span>
+</div>
+<div class="tk-grid" id="tkGrid"></div>
 <!-- 销售结构分析：类目 + 季节（占比与同比 · 支持时间筛选） -->
 <div class="struct-bar">
 <label>📅 时间窗口</label>
@@ -589,6 +618,246 @@ function structAgg(daily, from, to, names) {
     }
     return agg;
 }
+
+// ═══════════════════════════════════════════════════════════
+// 顶部经营概览 KPI 卡（7 项指标 · 跟随「时间窗口」控件 · 同比对齐 25 年同月日）
+// 数据源：__ST.d26 / __ST.d25（全店类目日表）+ __STAUX（类目加权毛利率/退货率/履约率）
+//  · 总剔退GMV   = Σ 类目GMV × (1−类目加权退货率)
+//  · 总消耗      = Σ 类目消耗（25 年取 __STAUX.d25.spendCD 日粒度）
+//  · 消耗费比    = 总消耗 ÷ 总剔退GMV
+//  · 综合利润比  = 店铺端类目利润额 ÷ 总消耗（×1 为盈亏平衡）
+//  · 店铺端利润额 = Σ 剔退GMV × (毛利率 − 广告费费率 − 履约率[POP] − 固定费率)
+//  · 付费款利润额 = 窗口内京准通消耗>0 的 SPU，同公式逐款算后合计（25 年无款级付费口径 → 同比「—」）
+//  · 剔退UV价值  = 总剔退GMV ÷ 总UV
+// ═══════════════════════════════════════════════════════════
+var TK_FIXED = 5.5;          // POP=5.5（另扣履约率） / ZY=12.7（不扣履约率）
+var TK_USEFUL = true;
+var TK_CATMAP = {'双面呢外套':'毛呢大衣','女士T恤':'T恤','女士休闲裤':'休闲裤','女士半身裙':'半身裙',
+  '女士卫衣':'卫衣','女士外套':'外套','女士棉服':'棉服','女士毛衣/针织衫':'毛衣/针织衫',
+  '女士牛仔裤':'牛仔裤','女士羊毛衫':'羊毛衫','女士衬衫':'衬衫','连衣裙':'连衣裙'};
+var TK_MEMO = {};
+
+function tkNum(x, d) {
+    if (x === null || x === undefined || !isFinite(x)) return '—';
+    return Number(x).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+}
+function tkPct(x) {
+    if (x === null || x === undefined || !isFinite(x)) return '—';
+    return x.toFixed(2) + '%';
+}
+function tkYoyOf(a, b) {
+    if (a === null || a === undefined || b === null || b === undefined || !(b > 0)) return null;
+    return (a - b) / b * 100;
+}
+function tkYoyHtml(x) {
+    if (x === null) return '<span class="chg-flat">—</span>';
+    var cls = x > 0.05 ? 'chg-up' : (x < -0.05 ? 'chg-down' : 'chg-flat');
+    var ar = x > 0 ? '↑' : (x < 0 ? '↓' : '');
+    return '<span class="' + cls + '">' + ar + Math.abs(x).toFixed(1) + '%</span>';
+}
+// 窗口聚合：yr=26 → __ST.d26；yr=25 → __ST.d25（消耗取 spendCD 日粒度）
+function tkAgg(yr, from, to) {
+    var src = (yr === 25) ? (__ST.d25 || null) : (__ST.d26 || null);
+    if (!src) return null;
+    var agg = {}, days = 0;
+    for (var d in src) {
+        if (d < from || d > to) continue;
+        var day = src[d], hit = false;
+        for (var k in day.c) {
+            var v = day.c[k];
+            var o = agg[k]; if (!o) { o = agg[k] = {g:0, u:0, s:0}; }
+            o.g += v[0]; o.u += v[1]; o.s += (v[2] || 0); hit = true;
+        }
+        if (hit) days++;
+    }
+    if (yr === 25) {
+        var sd = (typeof __STAUX !== 'undefined' && __STAUX && __STAUX.d25) ? (__STAUX.d25.spendCD || {}) : {};
+        for (var dd in sd) {
+            if (dd < from || dd > to) continue;
+            for (var c in sd[dd]) {
+                var oo = agg[c]; if (!oo) { oo = agg[c] = {g:0, u:0, s:0}; }
+                oo.s += sd[dd][c];
+            }
+        }
+    }
+    return {agg: agg, days: days};
+}
+// 类目级 → 利润额（与结构表 structProfit 同公式）
+function tkCatProfit(yr, w) {
+    var A = (yr === 25) ? ((__STAUX && __STAUX.d25) || {}) : ((__STAUX && __STAUX.d26) || {});
+    var ac = A.c || {};
+    var net = 0, profit = 0, spend = 0, gmv = 0, uv = 0, n = 0;
+    for (var c in w.agg) {
+        var o = w.agg[c], a = ac[c];
+        if (!a || a.margin === null || a.margin === undefined) continue;
+        var ret = (a.ret === null || a.ret === undefined) ? 0 : a.ret;
+        if (ret >= 1) ret = 0.995;
+        var netC = o.g * (1 - ret);
+        var fee = netC > 0 ? o.s / netC * 100 : 0;
+        var ful = (TK_USEFUL && a.ful !== null && a.ful !== undefined) ? a.ful : 0;
+        if (netC > 0) profit += netC * (a.margin - fee - ful - TK_FIXED) / 100;
+        net += netC; spend += o.s; gmv += o.g; uv += o.u; n++;
+    }
+    return {net: net, profit: profit, spend: spend, gmv: gmv, uv: uv, cats: n, days: w.days,
+            feeRatio: net > 0 ? spend / net * 100 : null,
+            ratio: spend > 0 ? profit / spend : null,
+            uvVal: uv > 0 ? net / uv : null};
+}
+// 付费款利润额：窗口内京准通消耗>0 的 SPU，逐款套「类目级加权参数」（与店铺端利润额同源）
+// 无商品档案/类目参数缺失的 SPU → 用窗口全店加权参数兜底，保证分子分母同口径、占比 ≤ 100%
+function tkPaidProfit(from, to) {
+    if (typeof __DD === 'undefined' || typeof __M === 'undefined') return null;
+    var A = (__STAUX && __STAUX.d26) || {};
+    var ac = A.c || {};
+    var winAgg = tkAgg(26, from, to);
+    var wM = 0, wR = 0, wF = 0, wG = 0;
+    if (winAgg) {
+        for (var c2 in winAgg.agg) {
+            var o2 = winAgg.agg[c2], a2 = ac[c2];
+            if (!a2 || a2.margin === null || a2.margin === undefined) continue;
+            wM += o2.g * a2.margin;
+            wR += o2.g * ((a2.ret === null || a2.ret === undefined) ? 0 : a2.ret);
+            if (TK_USEFUL && a2.ful !== null && a2.ful !== undefined) wF += o2.g * a2.ful;
+            wG += o2.g;
+        }
+    }
+    var dM = wG > 0 ? wM / wG : 0, dR = wG > 0 ? wR / wG : 0, dF = wG > 0 ? wF / wG : 0;
+    var f4 = from.slice(5).replace('-', ''), t4 = to.slice(5).replace('-', '');
+    var pp = 0, ng = 0, sp = 0, n = 0, spEst = 0, ppEst = 0;
+    for (var spu in __DD) {
+        var rows = __DD[spu];
+        var s = 0, gg = 0;
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            if (r[0] >= f4 && r[0] <= t4) { s += r[6]; gg += r[2]; }
+        }
+        if (!(s > 0)) continue;
+        n++; sp += s;
+        var m = __M && __M[spu];
+        var v5 = m ? m[2] : '';
+        var cname = TK_CATMAP[v5] || '';
+        var ca = ac[cname];
+        var mg, rt, fl, est = false;
+        if (ca && ca.margin !== null && ca.margin !== undefined) {
+            mg = ca.margin;
+            rt = (ca.ret === null || ca.ret === undefined) ? 0 : ca.ret;
+            fl = (TK_USEFUL && ca.ful !== null && ca.ful !== undefined) ? ca.ful : 0;
+        } else {
+            mg = dM; rt = dR; fl = dF; est = true;
+        }
+        if (rt >= 1) rt = 0.995;
+        var netC = gg * (1 - rt);
+        var fee = netC > 0 ? s / netC * 100 : 0;
+        var pf = netC > 0 ? netC * (mg - fee - fl - TK_FIXED) / 100 : 0;
+        pp += pf;
+        if (est) { spEst += s; ppEst += pf; }
+    }
+    return {profit: pp, spend: sp, gmv: ng, spu: n, spEst: spEst, ppEst: ppEst};
+}
+function tkCompute(from, to) {
+    var key = from + '|' + to;
+    if (TK_MEMO[key]) return TK_MEMO[key];
+    var y25f = '2025-' + from.slice(5), y25t = '2025-' + to.slice(5);
+    var w26 = tkAgg(26, from, to), w25 = tkAgg(25, y25f, y25t);
+    var k26 = w26 ? tkCatProfit(26, w26) : null;
+    var k25 = w25 ? tkCatProfit(25, w25) : null;
+    if (k26) k26.paid = tkPaidProfit(from, to);
+    var out = {k26: k26, k25: k25, win: {from: from, to: to, y25f: y25f, y25t: y25t}};
+    TK_MEMO[key] = out;
+    return out;
+}
+function tkQuick(mode) {
+    var d26k = Object.keys(__ST.d26).sort();
+    if (!d26k.length) return;
+    var latest = d26k[d26k.length - 1], from;
+    if (mode === 0) from = d26k[0];
+    else if (mode === 'month') from = latest.slice(0, 8) + '01';
+    else {
+        var t = new Date(latest + 'T00:00:00'); t.setDate(t.getDate() - (mode - 1));
+        var y = t.getFullYear(), m = String(t.getMonth() + 1).padStart(2, '0'), dd = String(t.getDate()).padStart(2, '0');
+        from = y + '-' + m + '-' + dd;
+    }
+    document.getElementById('structFrom').value = from;
+    document.getElementById('structTo').value = latest;
+    renderStruct();
+}
+function tkCard(title, valHtml, subHtml, yoyHtml, color) {
+    return '<div class="tk-card" style="border-left-color:' + color + '">'
+        + '<div class="tk-t">' + title + '</div>'
+        + '<div class="tk-v">' + valHtml + '</div>'
+        + '<div class="tk-s">' + subHtml + '</div>'
+        + '<div class="tk-y">' + yoyHtml + '</div>'
+        + '</div>';
+}
+function tkSyncActive(from) {
+    var d26k = Object.keys(__ST.d26).sort();
+    if (!d26k.length) return;
+    var latest = d26k[d26k.length - 1];
+    var btns = document.querySelectorAll('.tk-bar button');
+    var modes = [7, 14, 30, 'month', 0];
+    btns.forEach(function (b, i) {
+        var mode = modes[i], f;
+        if (mode === 0) f = d26k[0];
+        else if (mode === 'month') f = latest.slice(0, 8) + '01';
+        else { var t = new Date(latest + 'T00:00:00'); t.setDate(t.getDate() - (mode - 1));
+            f = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+        b.classList.toggle('on', from === f);
+    });
+}
+function renderTopKpi(from, to) {
+    var el = document.getElementById('tkGrid');
+    if (!el) return;
+    var r = tkCompute(from, to);
+    var a = r.k26, b = r.k25;
+    if (!a) { el.innerHTML = '<div style="padding:12px;color:#888">暂无数据</div>'; return; }
+    var wEl = document.getElementById('tkWin');
+    if (wEl) {
+        var _t25 = '';
+        if (from.slice(5) < '07-01') _t25 = ' · ⚠ 25年仅覆盖7/1起，同比不可比';
+        wEl.textContent = '窗口 ' + from.slice(5).replace('-', '/') + '–' + to.slice(5).replace('-', '/') + ' · ' + a.days + ' 天 · 26年 vs 25年同月日' + _t25;
+    }
+    var yoy = function (fa, fb) { return tkYoyHtml(tkYoyOf(fa, fb)); };
+    var html = '';
+    html += tkCard('总剔退GMV',
+        tkNum(a.net, 0) + '<span class="tk-u">元</span>',
+        a.days + ' 天 · ' + a.cats + ' 类目',
+        '对比 ' + tkNum(b ? b.net : null, 0) + ' ' + yoy(a.net, b ? b.net : null) + (b ? '' : ' <span class="tk-na">(25年无同期)</span>'),
+        '#2d6a9f');
+    html += tkCard('总消耗',
+        tkNum(a.spend, 0) + '<span class="tk-u">元</span>',
+        a.days + ' 天累计',
+        '对比 ' + tkNum(b ? b.spend : null, 0) + ' ' + yoy(a.spend, b ? b.spend : null),
+        '#c2410c');
+    var fee26 = a.feeRatio, fee25 = b ? b.feeRatio : null;
+    html += tkCard('消耗费比',
+        (fee26 === null || fee26 === undefined) ? '—' : fee26.toFixed(2) + '%',
+        '消耗 ÷ 剔退GMV',
+        '对比 ' + (fee25 === null || fee25 === undefined ? '—' : fee25.toFixed(2) + '%') + ' ' + yoy(fee26, fee25),
+        '#c2410c');
+    html += tkCard('综合利润比',
+        (a.ratio === null || a.ratio === undefined) ? '—' : a.ratio.toFixed(2),
+        '消耗加权',
+        '对比 ' + (b && b.ratio !== null && b.ratio !== undefined ? b.ratio.toFixed(2) : '—') + ' ' + yoy(a.ratio, b ? b.ratio : null),
+        '#7c3aed');
+    html += tkCard('店铺端类目利润额',
+        tkNum(a.profit, 0) + '<span class="tk-u">元</span>',
+        '占剔退GMV ' + (a.net > 0 ? (a.profit / a.net * 100).toFixed(1) + '%' : '—'),
+        '对比 ' + tkNum(b ? b.profit : null, 0) + ' ' + yoy(a.profit, b ? b.profit : null),
+        '#16a34a');
+    var pd = a.paid, pshare = (pd && a.profit > 0) ? (pd.profit / a.profit * 100) : null;
+    html += tkCard('付费款利润额',
+        pd ? tkNum(pd.profit, 0) + '<span class="tk-u">元</span>' : '—',
+        pd ? ('占店铺利润 ' + (pshare === null ? '—' : pshare.toFixed(1) + '%') + ' · ' + pd.spu + ' 款有消耗') : '—',
+        pd ? ('<span class="chg-flat">对比 —</span> <span class="tk-na">(25年无款级付费口径)</span>') : '—',
+        '#7c3aed');
+    html += tkCard('剔退UV价值',
+        (a.uvVal === null || a.uvVal === undefined) ? '—' : a.uvVal.toFixed(2) + '<span class="tk-u">元</span>',
+        '剔退GMV ÷ 商品访客',
+        '对比 ' + (b && b.uvVal !== null && b.uvVal !== undefined ? b.uvVal.toFixed(2) : '—') + ' ' + yoy(a.uvVal, b ? b.uvVal : null),
+        '#0891b2');
+    el.innerHTML = html;
+    tkSyncActive(from);
+}
 function structQuick(days) {
     // days=0 → 全期；否则以最新日期向前推N天
     const S = (typeof __ST !== 'undefined') ? __ST : null;
@@ -789,6 +1058,8 @@ function renderStruct() {
     // 付费消耗看板跟随同一窗口
     try { _adDays = _adCollect(from, to, AUX, PROF_FIXED_STRUCT); _renderAdChart(); }
     catch(e) { console.error('adTrend', e); }
+    // 顶部经营概览 KPI 卡跟随同一窗口
+    try { renderTopKpi(from, to); } catch(e) { console.error('topKpi', e); }
 }
 
 // ═══════════════════════════════════════════════════════════

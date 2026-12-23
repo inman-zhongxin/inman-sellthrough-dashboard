@@ -12,10 +12,6 @@ body{font-family:'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
 .header .sub{font-size:11px;opacity:.8;margin-top:2px}
 .header .period{display:inline-block;background:#eab308;color:#1a3a5c;padding:2px 10px;border-radius:10px;font-weight:700;font-size:12px;margin-top:6px}
 
-.stats{display:flex;gap:10px;padding:16px 24px;flex-wrap:wrap}
-.card{background:#fff;border-radius:8px;padding:14px 18px;flex:1;min-width:110px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center}
-.card .num{font-size:26px;font-weight:700}
-.card .lbl{font-size:10px;color:#888;margin-top:2px}
 
 .struct-wrap{display:flex;flex-direction:column;gap:14px;padding:0 24px 14px}
 .struct-bar{display:flex;gap:8px;padding:0 24px 10px;flex-wrap:wrap;align-items:center;font-size:11px;color:#555}
@@ -264,14 +260,6 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <div class="sub">四维加权(加购率+转化率+UV价值+UV) | 仅「26秋在生产」· 已隐藏夏季款 | 品类内百分位排名 | 双击图片放大</div>
 <div class="period" id="periodLabel">📅 近7天: 加载中...</div>
 </div>
-
-<div class="stats">
-<div class="card"><div class="num" style="color:#3b82f6" id="statTotal">-</div><div class="lbl">26秋新品(不含夏)</div></div>
-<div class="card"><div class="num" style="color:#22c55e" id="statGreen">-</div><div class="lbl">🟢 绿灯</div></div>
-<div class="card"><div class="num" style="color:#eab308" id="statYellow">-</div><div class="lbl">🟡 黄灯</div></div>
-<div class="card"><div class="num" style="color:#ef4444" id="statRed">-</div><div class="lbl">🔴 红灯</div></div>
-</div>
-
 
 <!-- ══ 经营概览 KPI 卡（随「时间窗口」控件联动 · 同源 __ST.d26/d25 + __STAUX）══ -->
 <div class="tk-bar">
@@ -1776,14 +1764,6 @@ function render() {
         });
     }
     
-    // 统计
-    let g = filtered.filter(r => r.decision && r.decision.includes('绿灯')).length;
-    let y = filtered.filter(r => r.decision && r.decision.includes('黄灯')).length;
-    let r2 = filtered.filter(r => r.decision && r.decision.includes('红灯')).length;
-    document.getElementById('statTotal').textContent = totalRows;
-    document.getElementById('statGreen').textContent = g;
-    document.getElementById('statYellow').textContent = y;
-    document.getElementById('statRed').textContent = r2;
     document.getElementById('resultCount').textContent = '显示 '+totalRows+' 款';
     
     // 季节提示

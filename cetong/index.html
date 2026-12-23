@@ -236,13 +236,7 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 
 
 /* ══ 顶部经营概览 KPI 卡（与结构表同窗口同源数据）══ */
-.tk-bar{display:flex;gap:8px;padding:0 24px 8px;flex-wrap:wrap;align-items:center;font-size:11px;color:#555}
-.tk-bar .tk-lb{font-weight:600}
-.tk-bar button{padding:4px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;background:#fff;cursor:pointer}
-.tk-bar button:hover{border-color:#2d6a9f;color:#2d6a9f}
-.tk-bar button.on{background:#2d6a9f;color:#fff;border-color:#2d6a9f}
-.tk-bar .tk-win{color:#8892a4;margin-left:4px}
-.tk-grid{display:flex;gap:10px;padding:0 24px 12px;flex-wrap:wrap}
+.tk-grid{display:flex;gap:10px;padding:12px 24px 12px;flex-wrap:wrap}
 .tk-card{flex:1 1 150px;min-width:150px;background:#fff;border-radius:8px;padding:10px 14px 11px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:3px solid #2d6a9f}
 .tk-card .tk-t{font-size:11px;color:#8892a4}
 .tk-card .tk-v{font-size:22px;font-weight:800;color:#111827;line-height:1.25;margin:1px 0}
@@ -262,15 +256,6 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 </div>
 
 <!-- ══ 经营概览 KPI 卡（随「时间窗口」控件联动 · 同源 __ST.d26/d25 + __STAUX）══ -->
-<div class="tk-bar">
-<span class="tk-lb">📊 经营概览</span>
-<button onclick="tkQuick(7)">近7天</button>
-<button onclick="tkQuick(14)">近14天</button>
-<button onclick="tkQuick(30)">近30天</button>
-<button onclick="tkQuick('month')">本月</button>
-<button onclick="tkQuick(0)">全期</button>
-<span class="tk-win" id="tkWin"></span>
-</div>
 <div class="tk-grid" id="tkGrid"></div>
 <!-- 销售结构分析：类目 + 季节（占比与同比 · 支持时间筛选） -->
 <div class="struct-bar">
@@ -755,21 +740,6 @@ function tkCompute(from, to) {
     TK_MEMO[key] = out;
     return out;
 }
-function tkQuick(mode) {
-    var d26k = Object.keys(__ST.d26).sort();
-    if (!d26k.length) return;
-    var latest = d26k[d26k.length - 1], from;
-    if (mode === 0) from = d26k[0];
-    else if (mode === 'month') from = latest.slice(0, 8) + '01';
-    else {
-        var t = new Date(latest + 'T00:00:00'); t.setDate(t.getDate() - (mode - 1));
-        var y = t.getFullYear(), m = String(t.getMonth() + 1).padStart(2, '0'), dd = String(t.getDate()).padStart(2, '0');
-        from = y + '-' + m + '-' + dd;
-    }
-    document.getElementById('structFrom').value = from;
-    document.getElementById('structTo').value = latest;
-    renderStruct();
-}
 function tkCard(title, valHtml, subHtml, yoyHtml, color) {
     return '<div class="tk-card" style="border-left-color:' + color + '">'
         + '<div class="tk-t">' + title + '</div>'
@@ -778,34 +748,12 @@ function tkCard(title, valHtml, subHtml, yoyHtml, color) {
         + '<div class="tk-y">' + yoyHtml + '</div>'
         + '</div>';
 }
-function tkSyncActive(from) {
-    var d26k = Object.keys(__ST.d26).sort();
-    if (!d26k.length) return;
-    var latest = d26k[d26k.length - 1];
-    var btns = document.querySelectorAll('.tk-bar button');
-    var modes = [7, 14, 30, 'month', 0];
-    btns.forEach(function (b, i) {
-        var mode = modes[i], f;
-        if (mode === 0) f = d26k[0];
-        else if (mode === 'month') f = latest.slice(0, 8) + '01';
-        else { var t = new Date(latest + 'T00:00:00'); t.setDate(t.getDate() - (mode - 1));
-            f = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
-        b.classList.toggle('on', from === f);
-    });
-}
 function renderTopKpi(from, to) {
     var el = document.getElementById('tkGrid');
     if (!el) return;
     var r = tkCompute(from, to);
     var a = r.k26, b = r.k25;
     if (!a) { el.innerHTML = '<div style="padding:12px;color:#888">暂无数据</div>'; return; }
-    var wEl = document.getElementById('tkWin');
-    if (wEl) {
-        var _t25 = '';
-        // 25 年结构表只覆盖 7/1 起；窗口早于 7/1 时同比不可比，明确标注
-        if (from.slice(5) < '07-01') _t25 = ' · ⚠ 25年仅覆盖7/1起，同比不可比';
-        wEl.textContent = '窗口 ' + from.slice(5).replace('-', '/') + '–' + to.slice(5).replace('-', '/') + ' · ' + a.days + ' 天 · 26年 vs 25年同月日' + _t25;
-    }
     var yoy = function (fa, fb) { return tkYoyHtml(tkYoyOf(fa, fb)); };
     var html = '';
     html += tkCard('总剔退GMV',
@@ -846,7 +794,6 @@ function renderTopKpi(from, to) {
         '对比 ' + (b && b.uvVal !== null && b.uvVal !== undefined ? b.uvVal.toFixed(2) : '—') + ' ' + yoy(a.uvVal, b ? b.uvVal : null),
         '#0891b2');
     el.innerHTML = html;
-    tkSyncActive(from);
 }
 function structQuick(days) {
     // days=0 → 全期；否则以最新日期向前推N天

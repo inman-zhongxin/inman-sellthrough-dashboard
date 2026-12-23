@@ -705,33 +705,33 @@ function tkCatProfit(yr, w) {
 }
 // 付费款利润额：窗口内京准通消耗>0 的 SPU，逐款套「类目级加权参数」（与店铺端利润额同源）
 // 无商品档案/类目参数缺失的 SPU → 用窗口全店加权参数兜底，保证分子分母同口径、占比 ≤ 100%
-function tkPaidProfit(from, to) {{
+function tkPaidProfit(from, to) {
     if (typeof __DD === 'undefined' || typeof __M === 'undefined') return null;
-    var A = (__STAUX && __STAUX.d26) || {{}};
-    var ac = A.c || {{}};
+    var A = (__STAUX && __STAUX.d26) || {};
+    var ac = A.c || {};
     // ① 全店加权兜底参数（按窗口类目 GMV 加权，供无档案 SPU 用）
     var winAgg = tkAgg(26, from, to);
     var wM = 0, wR = 0, wF = 0, wG = 0;
-    if (winAgg) {{
-        for (var c2 in winAgg.agg) {{
+    if (winAgg) {
+        for (var c2 in winAgg.agg) {
             var o2 = winAgg.agg[c2], a2 = ac[c2];
             if (!a2 || a2.margin === null || a2.margin === undefined) continue;
             wM += o2.g * a2.margin;
             wR += o2.g * ((a2.ret === null || a2.ret === undefined) ? 0 : a2.ret);
             if (TK_USEFUL && a2.ful !== null && a2.ful !== undefined) wF += o2.g * a2.ful;
             wG += o2.g;
-        }}
-    }}
+        }
+    }
     var dM = wG > 0 ? wM / wG : 0, dR = wG > 0 ? wR / wG : 0, dF = wG > 0 ? wF / wG : 0;
     var f4 = from.slice(5).replace('-', ''), t4 = to.slice(5).replace('-', '');
     var pp = 0, ng = 0, sp = 0, n = 0, spEst = 0, ppEst = 0;
-    for (var spu in __DD) {{
+    for (var spu in __DD) {
         var rows = __DD[spu];
         var s = 0, gg = 0;
-        for (var i = 0; i < rows.length; i++) {{
+        for (var i = 0; i < rows.length; i++) {
             var r = rows[i];
-            if (r[0] >= f4 && r[0] <= t4) {{ s += r[6]; gg += r[2]; }}
-        }}
+            if (r[0] >= f4 && r[0] <= t4) { s += r[6]; gg += r[2]; }
+        }
         if (!(s > 0)) continue;
         n++; sp += s;
         var m = __M && __M[spu];
@@ -739,22 +739,22 @@ function tkPaidProfit(from, to) {{
         var cname = TK_CATMAP[v5] || '';
         var ca = ac[cname];
         var mg, rt, fl, est = false;
-        if (ca && ca.margin !== null && ca.margin !== undefined) {{
+        if (ca && ca.margin !== null && ca.margin !== undefined) {
             mg = ca.margin;
             rt = (ca.ret === null || ca.ret === undefined) ? 0 : ca.ret;
             fl = (TK_USEFUL && ca.ful !== null && ca.ful !== undefined) ? ca.ful : 0;
-        }} else {{
+        } else {
             mg = dM; rt = dR; fl = dF; est = true;
-        }}
+        }
         if (rt >= 1) rt = 0.995;
         var netC = gg * (1 - rt);
         var fee = netC > 0 ? s / netC * 100 : 0;
         var pf = netC > 0 ? netC * (mg - fee - fl - TK_FIXED) / 100 : 0;
         pp += pf;
-        if (est) {{ spEst += s; ppEst += pf; }}
-    }}
-    return {{profit: pp, spend: sp, gmv: ng, spu: n, spEst: spEst, ppEst: ppEst}};
-}}
+        if (est) { spEst += s; ppEst += pf; }
+    }
+    return {profit: pp, spend: sp, gmv: ng, spu: n, spEst: spEst, ppEst: ppEst};
+}
 function tkCompute(from, to) {
     var key = from + '|' + to;
     if (TK_MEMO[key]) return TK_MEMO[key];

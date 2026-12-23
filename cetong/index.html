@@ -267,7 +267,8 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <button onclick="structQuick(30)">近30天</button>
 <button onclick="structQuick(60)">近60天</button>
 <button onclick="structQuick(0)">全期</button>
-<span style="color:#999">同比 = 25年同月日（25年数据覆盖7/1-12/31）</span>
+<span style="color:#999">同比 = 25年同月日（25年数据覆盖7/1-12/31） · 环比 = 等长前序时段</span>
+<span id="tkPrevWarn" style="display:none;color:#b45309;font-weight:600"></span>
 </div>
 <!-- 付费消耗日趋势看板（放在类目销售结构上方） -->
 <div class="adk-panel">
@@ -288,21 +289,21 @@ th.col-paid{color:#000}  /* 付费表头黑色字体 */
 <h3>📂 类目销售结构<span class="win" id="structWinCat">窗口 7/1-9/6 · 26年 vs 25年同期</span></h3>
 <table id="structCat">
 <thead><tr>
-<th>品类</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th>退货率</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="25年同期利润比（同一公式，消耗取25年京准通数据）">25年利润比</th>
+<th>品类</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th>退货率</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="环比 = 本期利润比 vs 上期等长前序时段（上期为负按 |上期| 为基数）">利润比环比</th>
 </tr></thead>
 <tbody><tr><td colspan="14" style="text-align:center;color:#888">加载中...</td></tr></tbody>
 </table>
-<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权 · <b>利润比</b>=(剔退GMV×(毛利率−广告费费率−履约率−5.5%))÷消耗，<span class="chg-up">红≥1</span><span class="chg-down">绿&lt;1</span>，与单品表同公式；毛利率/履约率按类目内各款GMV加权，<b>25年利润比</b>消耗取25年京准通数据（已按 25年7/1–12/31 同期窗口过滤，并按日粒度与当前窗口对齐，缺则该格「—」）；25年履约率已切换为 <b>BI 实测值</b>（2025-07-01~12-31，3,742 款有值，非代理估算），故 25年利润比可与 26年直接比较</p>
+<p class="struct-note">口径：店铺全店成交 · 销售占比=GMV占比，流量占比=UV占比 · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · 退货率=全平台退货率报表「类目内销售件数TOP100款」的理论退货率按销售件数加权（理论值=预测最终退货率，高于实际已发生退货口径；09-29~10-29静态值，不随窗口变化）；多个报表类目归入同一结构类目时按TOP100销售件数加权，未覆盖类目显示「—」，合计按命中类目销售额加权 · <b>利润比</b>=(剔退GMV×(毛利率−广告费费率−履约率−5.5%))÷消耗，<span class="chg-up">红≥1</span><span class="chg-down">绿&lt;1</span>，与单品表同公式；毛利率/履约率按类目内各款GMV加权 · <b>利润比环比</b>=(本期利润比−上期利润比)÷上期利润比（上期为负按 |上期| 为基数，上期缺失或为 0 显示「—」，|变动|≤0.5% 视为持平），上期 = 紧邻的等长前序时段（与单品表「环比」同口径，消耗取 26 年京准通日粒度）；上期窗口覆盖不足时窗口栏显示 ⚠️ 提示</p>
 </div>
 <div class="struct-panel">
 <h3>🍂 季节销售结构<span class="win" id="structWinSea">窗口 7/1-9/6 · 26年 vs 25年同期</span></h3>
 <table id="structSea">
 <thead><tr>
-<th>季节</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="25年同期利润比（同一公式，消耗取25年京准通数据）">25年利润比</th>
+<th>季节</th><th>销售额(万)</th><th>销售占比</th><th>25同期</th><th>销售额同比</th><th>流量UV(万)</th><th>流量占比</th><th>25同期</th><th>流量同比</th><th>消耗(万)</th><th>消耗占比</th><th title="利润比 = (剔退GMV × (毛利率−广告费费率−履约率−5.5%)) ÷ 消耗">利润比</th><th title="环比 = 本期利润比 vs 上期等长前序时段（上期为负按 |上期| 为基数）">利润比环比</th>
 </tr></thead>
 <tbody><tr><td colspan="13" style="text-align:center;color:#888">加载中...</td></tr></tbody>
 </table>
-<p class="struct-note">口径：店铺全店成交 · 季节=商品销售季节属性，25年款按26年标签反查（匹配率99.8%） · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」</p>
+<p class="struct-note">口径：店铺全店成交 · 季节=商品销售季节属性，25年款按26年标签反查（匹配率99.8%） · 消耗=付费推广消耗金额（26年付费数据，25年无付费口径） · 销售额同比/流量同比=(26年-25年同期)/25年同期，<span class="chg-up">红升</span><span class="chg-down">绿降</span>；25年同期为0则标「新增」 · <b>利润比环比</b> = 本期利润比 vs 上期等长前序时段（口径同类目表）</p>
 </div>
 </div>
 
@@ -593,14 +594,14 @@ function structAgg(daily, from, to, names) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// 顶部经营概览 KPI 卡（7 项指标 · 跟随「时间窗口」控件 · 同比对齐 25 年同月日）
+// 顶部经营概览 KPI 卡（7 项指标 · 跟随「时间窗口」控件 · 环比 = 等长前序时段）
 // 数据源：__ST.d26 / __ST.d25（全店类目日表）+ __STAUX（类目加权毛利率/退货率/履约率）
 //  · 总剔退GMV   = Σ 类目GMV × (1−类目加权退货率)
 //  · 总消耗      = Σ 类目消耗（25 年取 __STAUX.d25.spendCD 日粒度）
 //  · 消耗费比    = 总消耗 ÷ 总剔退GMV
 //  · 综合利润比  = 店铺端类目利润额 ÷ 总消耗（×1 为盈亏平衡）
 //  · 店铺端利润额 = Σ 剔退GMV × (毛利率 − 广告费费率 − 履约率[POP] − 固定费率)
-//  · 付费款利润额 = 窗口内京准通消耗>0 的 SPU，同公式逐款算后合计（25 年无款级付费口径 → 同比「—」）
+//  · 付费款利润额 = 窗口内京准通消耗>0 的 SPU，同公式逐款算后合计（环比上期同口径）
 //  · 剔退UV价值  = 总剔退GMV ÷ 总UV
 // ═══════════════════════════════════════════════════════════
 var TK_FIXED = 5.5;          // POP=5.5（另扣履约率） / ZY=12.7（不扣履约率）
@@ -622,11 +623,41 @@ function tkYoyOf(a, b) {
     if (a === null || a === undefined || b === null || b === undefined || !(b > 0)) return null;
     return (a - b) / b * 100;
 }
+// 环比（上期为负按 |上期| 为基数，与结构表 prWowCell 同口径；上期缺失或为 0 → null）
+function tkWowOf(a, b) {
+    if (a === null || a === undefined || b === null || b === undefined || !isFinite(a) || !isFinite(b) || b === 0) return null;
+    return (a - b) / Math.abs(b) * 100;
+}
 function tkYoyHtml(x) {
     if (x === null) return '<span class="chg-flat">—</span>';
     var cls = x > 0.05 ? 'chg-up' : (x < -0.05 ? 'chg-down' : 'chg-flat');
     var ar = x > 0 ? '↑' : (x < 0 ? '↓' : '');
     return '<span class="' + cls + '">' + ar + Math.abs(x).toFixed(1) + '%</span>';
+}
+
+// 环比上期：紧邻的等长前序时段（与单品表「环比」同口径）
+function tkPrevWin(from, to) {
+    var f = new Date(from + 'T00:00:00'), t = new Date(to + 'T00:00:00');
+    if (isNaN(f.getTime()) || isNaN(t.getTime()) || t < f) return null;
+    var n = Math.round((t - f) / 86400000) + 1;
+    var pTo = new Date(f.getTime() - 86400000);
+    var pFrom = new Date(f.getTime() - n * 86400000);
+    return {from: fmtLocalDate(pFrom), to: fmtLocalDate(pTo), days: n};
+}
+// 上期窗口覆盖（26年数据）：日历天数 / 有数据天数 / 有消耗天数
+function tkCover(from, to) {
+    var f = new Date(from + 'T00:00:00'), t = new Date(to + 'T00:00:00');
+    var cal = Math.round((t - f) / 86400000) + 1;
+    var d26 = (typeof __ST !== 'undefined' && __ST && __ST.d26) ? __ST.d26 : {};
+    var days = 0, spDays = 0;
+    for (var d in d26) {
+        if (d < from || d > to) continue;
+        days++;
+        var sp = 0;
+        for (var k in d26[d].c) sp += (d26[d].c[k][2] || 0);
+        if (sp > 0) spDays++;
+    }
+    return {cal: cal, days: days, spDays: spDays};
 }
 // 窗口聚合：yr=26 → __ST.d26；yr=25 → __ST.d25（消耗取 spendCD 日粒度）
 function tkAgg(yr, from, to) {
@@ -659,7 +690,7 @@ function tkAgg(yr, from, to) {
 function tkCatProfit(yr, w) {
     var A = (yr === 25) ? ((__STAUX && __STAUX.d25) || {}) : ((__STAUX && __STAUX.d26) || {});
     var ac = A.c || {};
-    var net = 0, profit = 0, spend = 0, gmv = 0, uv = 0, n = 0;
+    var net = 0, profit = 0, profitSp = 0, spend = 0, gmv = 0, uv = 0, n = 0;
     for (var c in w.agg) {
         var o = w.agg[c], a = ac[c];
         if (!a || a.margin === null || a.margin === undefined) continue;
@@ -668,12 +699,15 @@ function tkCatProfit(yr, w) {
         var netC = o.g * (1 - ret);
         var fee = netC > 0 ? o.s / netC * 100 : 0;
         var ful = (TK_USEFUL && a.ful !== null && a.ful !== undefined) ? a.ful : 0;
-        if (netC > 0) profit += netC * (a.margin - fee - ful - TK_FIXED) / 100;
+        var pfC = (netC > 0) ? netC * (a.margin - fee - ful - TK_FIXED) / 100 : 0;
+        profit += pfC;
+        // 综合利润比只计有消耗的类目（与结构表合计行「消耗加权」同口径；零消耗类目不计入分子以免虚高）
+        if (o.s > 0) profitSp += pfC;
         net += netC; spend += o.s; gmv += o.g; uv += o.u; n++;
     }
-    return {net: net, profit: profit, spend: spend, gmv: gmv, uv: uv, cats: n, days: w.days,
+    return {net: net, profit: profit, profitSp: profitSp, spend: spend, gmv: gmv, uv: uv, cats: n, days: w.days,
             feeRatio: net > 0 ? spend / net * 100 : null,
-            ratio: spend > 0 ? profit / spend : null,
+            ratio: spend > 0 ? profitSp / spend : null,
             uvVal: uv > 0 ? net / uv : null};
 }
 // 付费款利润额：窗口内京准通消耗>0 的 SPU，逐款套「类目级加权参数」（与店铺端利润额同源）
@@ -736,7 +770,14 @@ function tkCompute(from, to) {
     var k26 = w26 ? tkCatProfit(26, w26) : null;
     var k25 = w25 ? tkCatProfit(25, w25) : null;
     if (k26) k26.paid = tkPaidProfit(from, to);
-    var out = {k26: k26, k25: k25, win: {from: from, to: to, y25f: y25f, y25t: y25t}};
+    // 环比上期：等长前序时段（26年同店数据；tkPrevWin/tkCover 定义在 tkYoyHtml 之后）
+    var pw = tkPrevWin(from, to);
+    var wPrev = pw ? tkAgg(26, pw.from, pw.to) : null;
+    var kPrev = wPrev ? tkCatProfit(26, wPrev) : null;
+    var cov = pw ? tkCover(pw.from, pw.to) : null;
+    if (kPrev && kPrev.days > 0) kPrev.paid = tkPaidProfit(pw.from, pw.to);
+    var out = {k26: k26, k25: k25, kPrev: kPrev, prev: pw, cov: cov,
+               win: {from: from, to: to, y25f: y25f, y25t: y25t}};
     TK_MEMO[key] = out;
     return out;
 }
@@ -754,44 +795,48 @@ function renderTopKpi(from, to) {
     var r = tkCompute(from, to);
     var a = r.k26, b = r.k25;
     if (!a) { el.innerHTML = '<div style="padding:12px;color:#888">暂无数据</div>'; return; }
-    var yoy = function (fa, fb) { return tkYoyHtml(tkYoyOf(fa, fb)); };
+    // 环比基数 p = 上期（等长前序时段）；上期无数据 → p=null（卡片显示「环比 —」）
+    var p = (r.kPrev && r.kPrev.days > 0) ? r.kPrev : null;
+    var pTxt = r.prev ? (r.prev.from.slice(5).replace('-', '/') + '–' + r.prev.to.slice(5).replace('-', '/')) : '—';
+    var yoy = function (fa, fb) { return tkYoyHtml(tkWowOf(fa, fb)); };
     var html = '';
     html += tkCard('总剔退GMV',
         tkNum(a.net, 0) + '<span class="tk-u">元</span>',
-        a.days + ' 天 · ' + a.cats + ' 类目',
-        '对比 ' + tkNum(b ? b.net : null, 0) + ' ' + yoy(a.net, b ? b.net : null) + (b ? '' : ' <span class="tk-na">(25年无同期)</span>'),
+        a.days + ' 天 · ' + a.cats + ' 类目 · 上期 ' + pTxt,
+        '环比 ' + tkNum(p ? p.net : null, 0) + ' ' + yoy(a.net, p ? p.net : null) + (p ? '' : ' <span class="tk-na">(上期无数据)</span>'),
         '#2d6a9f');
     html += tkCard('总消耗',
         tkNum(a.spend, 0) + '<span class="tk-u">元</span>',
         a.days + ' 天累计',
-        '对比 ' + tkNum(b ? b.spend : null, 0) + ' ' + yoy(a.spend, b ? b.spend : null),
+        '环比 ' + tkNum(p ? p.spend : null, 0) + ' ' + yoy(a.spend, p ? p.spend : null),
         '#c2410c');
-    var fee26 = a.feeRatio, fee25 = b ? b.feeRatio : null;
+    var fee26 = a.feeRatio, feeP = p ? p.feeRatio : null;
     html += tkCard('消耗费比',
         (fee26 === null || fee26 === undefined) ? '—' : fee26.toFixed(2) + '%',
         '消耗 ÷ 剔退GMV',
-        '对比 ' + (fee25 === null || fee25 === undefined ? '—' : fee25.toFixed(2) + '%') + ' ' + yoy(fee26, fee25),
+        '环比 ' + (feeP === null || feeP === undefined ? '—' : feeP.toFixed(2) + '%') + ' ' + yoy(fee26, feeP),
         '#c2410c');
     html += tkCard('综合利润比',
         (a.ratio === null || a.ratio === undefined) ? '—' : a.ratio.toFixed(2),
         '消耗加权',
-        '对比 ' + (b && b.ratio !== null && b.ratio !== undefined ? b.ratio.toFixed(2) : '—') + ' ' + yoy(a.ratio, b ? b.ratio : null),
+        '环比 ' + (p && p.ratio !== null && p.ratio !== undefined ? p.ratio.toFixed(2) : '—') + ' ' + yoy(a.ratio, p ? p.ratio : null),
         '#7c3aed');
     html += tkCard('店铺端类目利润额',
         tkNum(a.profit, 0) + '<span class="tk-u">元</span>',
         '占剔退GMV ' + (a.net > 0 ? (a.profit / a.net * 100).toFixed(1) + '%' : '—'),
-        '对比 ' + tkNum(b ? b.profit : null, 0) + ' ' + yoy(a.profit, b ? b.profit : null),
+        '环比 ' + tkNum(p ? p.profit : null, 0) + ' ' + yoy(a.profit, p ? p.profit : null),
         '#16a34a');
     var pd = a.paid, pshare = (pd && a.profit > 0) ? (pd.profit / a.profit * 100) : null;
+    var pdP = p ? p.paid : null;
     html += tkCard('付费款利润额',
         pd ? tkNum(pd.profit, 0) + '<span class="tk-u">元</span>' : '—',
         pd ? ('占店铺利润 ' + (pshare === null ? '—' : pshare.toFixed(1) + '%') + ' · ' + pd.spu + ' 款有消耗') : '—',
-        pd ? ('<span class="chg-flat">对比 —</span> <span class="tk-na">(25年无款级付费口径)</span>') : '—',
+        pd ? ('环比 ' + tkNum((pdP && pdP.spu > 0) ? pdP.profit : null, 0) + ' ' + yoy(pd.profit, (pdP && pdP.spu > 0) ? pdP.profit : null)) : '—',
         '#7c3aed');
     html += tkCard('剔退UV价值',
         (a.uvVal === null || a.uvVal === undefined) ? '—' : a.uvVal.toFixed(2) + '<span class="tk-u">元</span>',
         '剔退GMV ÷ 商品访客',
-        '对比 ' + (b && b.uvVal !== null && b.uvVal !== undefined ? b.uvVal.toFixed(2) : '—') + ' ' + yoy(a.uvVal, b ? b.uvVal : null),
+        '环比 ' + (p && p.uvVal !== null && p.uvVal !== undefined ? p.uvVal.toFixed(2) : '—') + ' ' + yoy(a.uvVal, p ? p.uvVal : null),
         '#0891b2');
     el.innerHTML = html;
 }
@@ -830,13 +875,30 @@ function renderStruct() {
     const a25c = structAgg(S.d25, y25from, y25to, cats);
     const a26s = structAgg(S.d26, from, to, seas);
     const a25s = structAgg(S.d25, y25from, y25to, seas);
+    // ── 环比（上期 = 紧邻的等长前序时段 · 26年数据 · 与单品表「环比」同口径）──
+    const _pw = tkPrevWin(from, to);
+    const pFrom = _pw ? _pw.from : '', pTo = _pw ? _pw.to : '';
+    const aPrevC = _pw ? structAgg(S.d26, pFrom, pTo, cats) : {};
+    const aPrevS = _pw ? structAgg(S.d26, pFrom, pTo, seas) : {};
+    const pCov = _pw ? tkCover(pFrom, pTo) : null;
+    const pTxt = _pw ? (' · 环比上期 ' + pFrom.slice(5).replace('-','/') + '-' + pTo.slice(5).replace('-','/')) : '';
+    {
+        const wn = document.getElementById('tkPrevWarn');
+        if (wn) {
+            if (pCov && (pCov.days < pCov.cal || pCov.spDays < pCov.cal)) {
+                wn.style.display = '';
+                wn.textContent = '⚠️ 环比上期 ' + pFrom.slice(5).replace('-','/') + '–' + pTo.slice(5).replace('-','/')
+                    + ' 仅覆盖 ' + pCov.days + '/' + pCov.cal + ' 天（有消耗 ' + pCov.spDays + ' 天）→ 环比失真，建议改用近7/30/60天窗口看';
+            } else { wn.style.display = 'none'; wn.textContent = ''; }
+        }
+    }
     const RC = (typeof __STRET !== 'undefined') ? __STRET : {};
     const mmFrom = from.slice(5).replace('-','/'), mmTo = to.slice(5).replace('-','/');
     const winTxt = '窗口 ' + mmFrom + '-' + mmTo;
     const has25 = !!S.d25 && Object.keys(S.d25).length > 0;
     const wcSuffix = has25 ? ' · 26年 vs 25年同期' : ' · 26年（无25年同期数据）';
-    const wc = document.getElementById('structWinCat'); if (wc) wc.textContent = winTxt + wcSuffix;
-    const ws = document.getElementById('structWinSea'); if (ws) ws.textContent = winTxt + wcSuffix;
+    const wc = document.getElementById('structWinCat'); if (wc) wc.textContent = winTxt + wcSuffix + pTxt;
+    const ws = document.getElementById('structWinSea'); if (ws) ws.textContent = winTxt + wcSuffix + pTxt;
     // ── 结构表利润比（类目/季节级） ──
     // 公式与单品表一致：利润比 = (GMV×(1−退货率)) × (毛利率 − 广告费费率 − 履约率 − 5.5%) ÷ 消耗
     // 输入来自 __STAUX：类目/季节的加权毛利率 margin、退货率 ret、履约率 ful、消耗 spend
@@ -879,7 +941,8 @@ function renderStruct() {
         const netMarginPct = a.margin - adFeePct - ful - PROF_FIXED_STRUCT * 100;
         return netGmv * (netMarginPct / 100) / sp;
     }
-    function build(agg26, agg25, names, hasRet, kind) {
+    function build(agg26, agg25, aggPrev, names, hasRet, kind) {
+        aggPrev = aggPrev || {};
         let tg26 = 0, tu26 = 0, ts26 = 0, tg25 = 0, tu25 = 0, ts25 = 0;
         names.forEach(n => { tg26 += agg26[n][0]; tu26 += agg26[n][1]; ts26 += (agg26[n][2]||0); tg25 += agg25[n][0]; tu25 += agg25[n][1]; ts25 += (agg25[n][2]||0); });
         let retTot = null;
@@ -891,16 +954,18 @@ function renderStruct() {
             });
             retTot = rd > 0 ? rn / rd * 100 : null;
         }
-        const rows = names.filter(n => agg26[n][0] > 0 || agg25[n][0] > 0 || agg26[n][1] > 0 || agg25[n][1] > 0)
+        const rows = names.filter(n => agg26[n][0] > 0 || agg25[n][0] > 0 || ((aggPrev[n]||[0,0,0])[0]) > 0 || agg26[n][1] > 0 || agg25[n][1] > 0)
             .map(n => {
                 const g26 = agg26[n][0], u26 = agg26[n][1], s26 = (agg26[n][2]||0), g25 = agg25[n][0], u25 = agg25[n][1], s25 = (agg25[n][2]||0);
                 const p26g = tg26 ? g26/tg26*100 : 0, p25g = tg25 ? g25/tg25*100 : 0;
                 const p26u = tu26 ? u26/tu26*100 : 0, p25u = tu25 ? u25/tu25*100 : 0;
                 const p26s = ts26 ? s26/ts26*100 : 0;
                 const ret = (hasRet && typeof RC[n] === 'number') ? RC[n] * 100 : null;
+                const gp = aggPrev[n] || [0,0,0];
+                const gPv = gp[0], sPv = (gp[2]||0);
                 const pr26 = structProfit(kind, n, g26, s26, 26);
-                const pr25 = structProfit(kind, n, g25, s25, 25);
-                return [n, g26/10000, p26g, has25?p25g:null, has25?yoyOf(g26,g25):null, u26/10000, p26u, has25?p25u:null, has25?yoyOf(u26,u25):null, s26/10000, p26s, ret, pr26, pr25];
+                const prPrev = structProfit(kind, n, gPv, sPv, 26);
+                return [n, g26/10000, p26g, has25?p25g:null, has25?yoyOf(g26,g25):null, u26/10000, p26u, has25?p25u:null, has25?yoyOf(u26,u25):null, s26/10000, p26s, ret, pr26, prPrev];
             });
         rows.sort((a,b) => b[1] - a[1]);
         // 合计行利润比 = 各段利润额合计 ÷ 消耗合计（不能简单对倍率平均）
@@ -928,26 +993,27 @@ function renderStruct() {
             }
             return sp;
         }
-        let prTot26 = null, prTot25 = null;
+        let prTot26 = null, prTotPrev = null;
         {
-            let num26 = 0, num25 = 0, sp26 = 0, sp25 = 0;
+            let num26 = 0, numPv = 0, sp26 = 0, spPv = 0;
             names.forEach(n => {
-                const g26 = agg26[n][0], s26 = (agg26[n][2]||0), g25 = agg25[n][0], s25 = (agg25[n][2]||0);
+                const g26 = agg26[n][0], s26 = (agg26[n][2]||0);
                 if (g26 > 0 && s26 > 0) {
                     const v = structProfit(kind, n, g26, s26, 26);
                     if (v !== null) { num26 += v * s26; sp26 += s26; }
                 }
-                const eff25 = structProfitSpend(kind, n, s25, 25);
-                if (g25 > 0 && eff25 > 0) {
-                    const v = structProfit(kind, n, g25, s25, 25);
-                    if (v !== null) { num25 += v * eff25; sp25 += eff25; }
+                const gp = aggPrev[n] || [0,0,0];
+                const gPv = gp[0], sPv = (gp[2]||0);
+                if (gPv > 0 && sPv > 0) {
+                    const v = structProfit(kind, n, gPv, sPv, 26);
+                    if (v !== null) { numPv += v * sPv; spPv += sPv; }
                 }
             });
             prTot26 = sp26 > 0 ? num26 / sp26 : null;
-            prTot25 = sp25 > 0 ? num25 / sp25 : null;
+            prTotPrev = spPv > 0 ? numPv / spPv : null;
         }
         return {rows: rows, tg: tg26/10000, tu: tu26/10000, ts: ts26/10000, tg25: tg25/10000, tu25: tu25/10000,
-                 retTot: retTot, prTot26: prTot26, prTot25: prTot25};
+                 retTot: retTot, prTot26: prTot26, prTotPrev: prTotPrev};
     }
     function prCell(v) {
         if (v === null || v === undefined || !isFinite(v)) return '<td class="pr-na">—</td>';
@@ -957,7 +1023,18 @@ function renderStruct() {
         const cls = v >= 1 ? 'pr-good' : 'pr-bad';
         return '<td class="' + cls + '">×' + v.toFixed(2) + '</td>';
     }
-    function fill(tid, rows, tg, tu, ts, tg25, tu25, hasRet, retTot, prTot26, prTot25) {
+    // 利润比环比：上期为负时按 |上期| 为基数（↑ 改善=红，↓=绿，阈值 ±0.5%）
+    function prWowCell(cur, prev) {
+        if (cur === null || cur === undefined || prev === null || prev === undefined
+            || !isFinite(cur) || !isFinite(prev) || prev === 0)
+            return '<td class="pr-na">—</td>';
+        const w = (cur - prev) / Math.abs(prev) * 100;
+        const cls = w > 0.5 ? 'chg-up' : (w < -0.5 ? 'chg-down' : 'chg-flat');
+        const ar = w > 0 ? '↑' : (w < 0 ? '↓' : '');
+        const tip = '上期 ×' + prev.toFixed(2) + (prev < 0 ? '（上期为负，按 |上期| 为基数）' : '');
+        return '<td class="' + cls + '" title="' + tip + '">' + ar + Math.abs(w).toFixed(1) + '%</td>';
+    }
+    function fill(tid, rows, tg, tu, ts, tg25, tu25, hasRet, retTot, prTot26, prTotPrev) {
         const tb = document.getElementById(tid).getElementsByTagName('tbody')[0];
         if (!tb) return;
         let html = '';
@@ -967,7 +1044,7 @@ function renderStruct() {
               + (has25 ? '<td>100%</td>' + yoyCell(yoyOf(tu, tu25)) : '<td>—</td><td>—</td>')
               + '<td>' + ts.toFixed(2) + '</td><td>100%</td>'
               + (hasRet ? '<td>' + (retTot === null ? '—' : retTot.toFixed(1) + '%') + '</td>' : '')
-              + prCell(prTot26) + prCell(prTot25)
+              + prCell(prTot26) + prWowCell(prTot26, prTotPrev)
               + '</tr>';
         rows.forEach(r => {
             html += '<tr><td>' + r[0] + '</td>'
@@ -982,15 +1059,15 @@ function renderStruct() {
                 + '<td>' + r[9].toFixed(2) + '</td>'
                 + '<td>' + r[10].toFixed(1) + '%</td>'
                 + (hasRet ? '<td>' + (r[11] === null ? '—' : r[11].toFixed(1) + '%') + '</td>' : '')
-                + prCell(r[12]) + prCell(r[13])
+                + prWowCell(r[12], r[13])
                 + '</tr>';
         });
         tb.innerHTML = html;
     }
-    const rc = build(a26c, a25c, cats, true, 'c');
-    const rs = build(a26s, a25s, seas, false, 's');
-    fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot, rc.prTot26, rc.prTot25);
-    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null, rs.prTot26, rs.prTot25);
+    const rc = build(a26c, a25c, aPrevC, cats, true, 'c');
+    const rs = build(a26s, a25s, aPrevS, seas, false, 's');
+    fill('structCat', rc.rows, rc.tg, rc.tu, rc.ts, rc.tg25, rc.tu25, true, rc.retTot, rc.prTot26, rc.prTotPrev);
+    fill('structSea', rs.rows, rs.tg, rs.tu, rs.ts, rs.tg25, rs.tu25, false, null, rs.prTot26, rs.prTotPrev);
 
     // 付费消耗看板跟随同一窗口
     try { _adDays = _adCollect(from, to, AUX, PROF_FIXED_STRUCT); _renderAdChart(); }
